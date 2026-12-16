@@ -135,7 +135,7 @@ export default function OAuthCallbackPage() {
           borderRadius: 20,
           padding: "36px 30px",
           textAlign: "center",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.4), 0 0 40px rgba(99,102,241,0.2)",
+          boxShadow: "0 20px 50px rgba(0,0,0,0.28)",
         }}
       >
         {/* Provider Icon Badge */}
@@ -182,8 +182,8 @@ export default function OAuthCallbackPage() {
                 style={{
                   width: 38,
                   height: 38,
-                  border: "3px solid rgba(99,102,241,0.25)",
-                  borderTopColor: "var(--primary-color, #6366f1)",
+                  border: "3px solid var(--primary-border)",
+                  borderTopColor: "var(--primary-color, #0856C8)",
                   borderRadius: "50%",
                   animation: "spin 0.8s linear infinite",
                 }}

@@ -218,7 +218,7 @@ export default function DMPanel({ thread, onClose, onSend, onBack, onDeleteDM })
                       lineHeight: 1.5,
                       padding: "10px 14px",
                       color: isMe ? "#fff" : "var(--text-secondary)",
-                      background: isMe ? "#6366F1" : "var(--bg-surface-alt)",
+                      background: isMe ? "#0856C8" : "var(--bg-surface-alt)",
                       border: isMe ? "none" : "1px solid var(--border-subtle)",
                       borderRadius: isMe ? "14px 4px 14px 14px" : "4px 14px 14px 14px",
                     }}
@@ -254,13 +254,13 @@ export default function DMPanel({ thread, onClose, onSend, onBack, onDeleteDM })
               onClick={handleSend}
               style={{
                 padding: "11px 18px",
-                background: "#6366F1",
+                background: "#0856C8",
                 border: "none",
                 borderRadius: 10,
                 color: "#fff",
                 fontSize: 16,
                 cursor: "pointer",
-                boxShadow: "0 2px 8px rgba(99,102,241,0.25)",
+                boxShadow: "none",
               }}
             >
               ➤

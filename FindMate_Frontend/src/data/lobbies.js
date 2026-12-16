@@ -1,12 +1,23 @@
 // Real platform lobbies repository (Zero demo lobbies)
 export const lobbies = [];
 
-export const categories = ['All', 'Gaming', 'Coding', 'Sports', 'Study', 'Fitness'];
+export const categories = [
+  'All',
+  'Assignment',
+  'Lab Report',
+  'Study',
+  'Coding',
+  'Gaming',
+  'Sports',
+  'Fitness',
+];
 export const hashtagFilterPills = [
-  '#gaming',
-  '#coding',
-  '#sports',
+  '#assignment',
+  '#labreport',
   '#study',
+  '#coding',
+  '#gaming',
+  '#sports',
   '#fitness',
   '#valorant',
   '#leetcode',

@@ -178,8 +178,8 @@ export default function RateUserModal({ user, onClose, onSubmit }) {
                   transition: "all 0.15s ease",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "#6366F1";
-                  e.currentTarget.style.color = "#6366F1";
+                  e.currentTarget.style.borderColor = "#0856C8";
+                  e.currentTarget.style.color = "#0856C8";
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.borderColor = "var(--border-subtle)";

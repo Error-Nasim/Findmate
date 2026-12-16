@@ -104,7 +104,7 @@ export default function ReportModal({ target, onClose, onSubmit }) {
                 value={r.v}
                 checked={reason === r.v}
                 onChange={() => setReason(r.v)}
-                style={{ accentColor: "#6366F1" }}
+                style={{ accentColor: "#0856C8" }}
               />
               <span style={{ fontSize: 13, color: "var(--text-primary)", fontWeight: reason === r.v ? 700 : 500 }}>
                 {r.label}

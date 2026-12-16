@@ -3,22 +3,28 @@
 
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppState } from '../context/AppStateContext.jsx'
 import Avatar from '../components/ui/Avatar.jsx'
 
-export default function MessagesPage({
-  threads = [],
-  lobbies = [],
-  acceptedLobbyIds = new Set(),
-  deletedGroupChatIds = new Set(),
-  deletedDMThreadIds = new Set(),
-  currentUser = null,
-  readGroupChatCounts = {},
-  onOpenDM,
-  onOpenGroupChat,
-  onDeleteGroupChat,
-  onDeleteDM,
-}) {
+export default function MessagesPage(props = {}) {
   const navigate = useNavigate()
+  const appState = useAppState()
+  const threads = props.threads ?? appState.userDMList ?? []
+  const lobbies = props.lobbies ?? appState.lobbiesList ?? []
+  const acceptedLobbyIds =
+    props.acceptedLobbyIds ?? appState.computedAcceptedLobbyIds ?? new Set()
+  const deletedGroupChatIds =
+    props.deletedGroupChatIds ?? appState.deletedGroupChatIds ?? new Set()
+  const deletedDMThreadIds =
+    props.deletedDMThreadIds ?? appState.deletedDMThreadIds ?? new Set()
+  const currentUser = props.currentUser ?? appState.currentUser ?? null
+  const readGroupChatCounts =
+    props.readGroupChatCounts ?? appState.readGroupChatCounts ?? {}
+  const onOpenDM = props.onOpenDM ?? appState.openDMThread
+  const onOpenGroupChat = props.onOpenGroupChat ?? appState.openGroupChat
+  const onDeleteGroupChat =
+    props.onDeleteGroupChat ?? appState.handleDeleteGroupChat
+  const onDeleteDM = props.onDeleteDM ?? appState.handleDeleteDM
   const [tab, setTab] = useState('dms') // 'dms' | 'groups'
 
   const myHandle = (currentUser?.handle || '').replace(/^@/, '').toLowerCase()
@@ -174,7 +180,7 @@ export default function MessagesPage({
       {/* ── Tabs with Unread Badges ── */}
       <div style={{ display: 'flex', borderBottom: '1px solid var(--border-subtle)', marginBottom: 26, gap: 6 }}>
         {[
-          { id: 'dms', label: 'Direct Messages', count: totalDMUnread, badgeBg: '#6366F1' },
+          { id: 'dms', label: 'Direct Messages', count: totalDMUnread, badgeBg: '#0856C8' },
           { id: 'groups', label: 'Group Chats', count: totalGroupUnread, badgeBg: '#10B981' },
         ].map((t) => (
           <button
@@ -184,7 +190,7 @@ export default function MessagesPage({
               padding: '12px 22px',
               background: 'none',
               border: 'none',
-              borderBottom: `2px solid ${tab === t.id ? '#6366F1' : 'transparent'}`,
+              borderBottom: `2px solid ${tab === t.id ? '#0856C8' : 'transparent'}`,
               color: tab === t.id ? 'var(--primary-text)' : 'var(--text-muted)',
               fontSize: 14,
               fontWeight: tab === t.id ? 800 : 500,
@@ -247,7 +253,7 @@ export default function MessagesPage({
                   transition: 'background 0.15s, border-color 0.15s, transform 0.15s',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = '#6366F1'
+                  e.currentTarget.style.borderColor = '#0856C8'
                   e.currentTarget.style.transform = 'translateY(-1px)'
                 }}
                 onMouseLeave={(e) => {
@@ -283,7 +289,7 @@ export default function MessagesPage({
                       <span
                         style={{
                           padding: '2px 8px',
-                          background: '#6366F1',
+                          background: '#0856C8',
                           color: '#fff',
                           borderRadius: 20,
                           fontSize: 11,
@@ -348,7 +354,7 @@ export default function MessagesPage({
                         width: 8,
                         height: 8,
                         borderRadius: '50%',
-                        background: '#6366F1',
+                        background: '#0856C8',
                       }}
                     />
                   )}
@@ -404,8 +410,8 @@ export default function MessagesPage({
                     width: 46,
                     height: 46,
                     borderRadius: 12,
-                    background: `${lobby.color || '#6366F1'}18`,
-                    border: `1px solid ${lobby.color || '#6366F1'}33`,
+                    background: `${lobby.color || '#0856C8'}18`,
+                    border: `1px solid ${lobby.color || '#0856C8'}33`,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',

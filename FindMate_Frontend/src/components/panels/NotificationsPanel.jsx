@@ -194,7 +194,7 @@ export default function NotificationsPanel({
                   </div>
                 )}
                 {n.type === "role_update" && (
-                  <div style={{ fontSize: 12, color: "#6366F1", marginTop: 4, fontWeight: 700 }}>
+                  <div style={{ fontSize: 12, color: "#0856C8", marginTop: 4, fontWeight: 700 }}>
                     👉 Click to view your updated account permissions
                   </div>
                 )}

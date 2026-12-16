@@ -5,12 +5,22 @@ backend/vendor/
 
 # Build artifacts
 dist/
-frontend/dist/
+FindMate_Frontend/dist/
+FindMate_Backend/findmate-server
 bin/
 *.exe
 *.dll
 *.so
 *.dylib
+
+# Local AI / Impeccable tools & design context
+.agent/
+.agents/
+.claude/
+.gemini/
+.impeccable/
+DESIGN.md
+PRODUCT.md
 
 # Environment variables
 .env

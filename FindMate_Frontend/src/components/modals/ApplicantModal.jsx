@@ -173,7 +173,7 @@ export default function ApplicantModal({ applicant, lobbyTitle, onClose, onAccep
                 padding: "14px 16px",
                 background: "var(--bg-surface-alt)",
                 borderRadius: 12,
-                borderLeft: "3px solid #6366F1",
+                borderLeft: "3px solid #0856C8",
                 fontSize: 14,
                 color: "var(--text-secondary)",
                 lineHeight: 1.6,
@@ -207,18 +207,18 @@ export default function ApplicantModal({ applicant, lobbyTitle, onClose, onAccep
               style={{
                 flex: 2,
                 padding: 12,
-                background: "#6366F1",
+                background: "#0856C8",
                 border: "none",
                 borderRadius: 10,
                 color: "#fff",
                 fontSize: 14,
                 fontWeight: 700,
                 cursor: "pointer",
-                boxShadow: "0 2px 8px rgba(99,102,241,0.25)",
+                boxShadow: "none",
                 transition: "all 0.15s ease",
               }}
-              onMouseEnter={e => e.currentTarget.style.background = '#4F46E5'}
-              onMouseLeave={e => e.currentTarget.style.background = '#6366F1'}
+              onMouseEnter={e => e.currentTarget.style.background = '#0644A0'}
+              onMouseLeave={e => e.currentTarget.style.background = '#0856C8'}
             >
               ✓ Accept & Add to Team
             </button>

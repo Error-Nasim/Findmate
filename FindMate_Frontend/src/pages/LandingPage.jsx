@@ -1,807 +1,1038 @@
-// LandingPage matching Figma design exactly
-// Hero section, 247 Active Lobbies badge, floating lobby preview with 97% match badge, How it Works, Live Feed preview, Footer
-
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import Button from '../components/ui/Button.jsx'
-import Avatar from '../components/ui/Avatar.jsx'
-import Tag from '../components/ui/Tag.jsx'
-import StatusBadge from '../components/ui/StatusBadge.jsx'
-import CapacityBar from '../components/ui/CapacityBar.jsx'
-import { MailIcon, SearchIcon, SparklesIcon, ChatBubbleIcon } from '../components/ui/Icons.jsx'
-import { lobbies as initialLobbies } from '../data/lobbies.js'
+import { useNavigate } from 'react-router-dom'
+import { categories } from '../data/lobbies.js'
+import { useAppState } from '../context/AppStateContext.jsx'
 
-export default function LandingPage({ onAuth, onNav }) {
+const SCALLOP_COUNT = 7
+
+function ScallopEdge({ side }) {
+  return (
+    <div className={side === 'left' ? 'fm-scallop-left' : 'fm-scallop-right'} aria-hidden="true">
+      {Array.from({ length: SCALLOP_COUNT }).map((_, i) => (
+        <span key={i} className="fm-scallop-dot" />
+      ))}
+    </div>
+  )
+}
+
+function VerifiedDotIcon() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <circle cx="8" cy="8" r="7" fill="var(--verified)" />
+      <path d="M5 8.2L7.1 10.3L11.2 5.9" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function TicketMarkSmall() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <g transform="rotate(-38 14 14)">
+        <path
+          d="M4 8.5C4 7.67 4.67 7 5.5 7H22.5C23.33 7 24 7.67 24 8.5V11.4C22.65 11.64 21.65 12.71 21.65 14C21.65 15.29 22.65 16.36 24 16.6V19.5C24 20.33 23.33 21 22.5 21H5.5C4.67 21 4 20.33 4 19.5V16.6C5.35 16.36 6.35 15.29 6.35 14C6.35 12.71 5.35 11.64 4 11.4V8.5Z"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        <line x1="15.5" y1="8.5" x2="15.5" y2="19.5" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 2" />
+      </g>
+    </svg>
+  )
+}
+
+export default function LandingPage(props = {}) {
+  const navigate = useNavigate()
+  const appState = useAppState()
+  const lobbies = props.lobbies ?? appState.lobbiesList ?? []
+  const theme = props.theme ?? appState.theme ?? 'light'
+  const onToggleTheme = props.onToggleTheme ?? appState.toggleTheme
+  const onAuth = props.onAuth ?? (() => appState.openAuth('signin'))
+  const onNav =
+    props.onNav ??
+    ((to) => navigate(to === 'feed' || to === 'discover' ? '/feed' : `/${to}`))
+  const onSelectLobby =
+    props.onSelectLobby ?? ((lobby) => navigate(`/lobby/${lobby.id}`))
   const [activeCategory, setActiveCategory] = useState('All')
-  const categories = ['All', 'Gaming', 'Coding', 'Sports', 'Fitness']
-  const previewLobbies = initialLobbies.filter(l => activeCategory === 'All' || l.category === activeCategory).slice(0, 3)
+  const [demoAdmitted, setDemoAdmitted] = useState(false)
 
   useEffect(() => {
     if (window.location.hash === '#how-it-works') {
       const el = document.getElementById('how-it-works')
       if (el) {
-        setTimeout(() => {
-          el.scrollIntoView({ behavior: 'smooth' })
-        }, 80)
+        setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 80)
       }
     }
   }, [])
 
+  const liveLobbies = Array.isArray(lobbies)
+    ? lobbies.filter((l) => l.status !== 'Closed' && l.status !== 'Completed')
+    : []
+
+  const filteredLobbies = liveLobbies
+    .filter((l) => activeCategory === 'All' || l.category === activeCategory)
+    .slice(0, 6)
+
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg-canvas)', color: 'var(--text-primary)', overflowX: 'hidden' }}>
-      {/* ── HERO SECTION ── */}
+    <main
+      style={{
+        minHeight: 'calc(100vh - 63px)',
+        width: '100%',
+        backgroundColor: 'var(--bg-canvas)',
+        backgroundImage: 'var(--paper-texture)',
+        backgroundRepeat: 'repeat',
+        backgroundSize: '224px 224px',
+        color: 'var(--text-primary)',
+        overflowX: 'hidden',
+      }}
+    >
+      {/* ── FIRST VIEWPORT: ADMIT-ONE PASS HERO + LIVE LEDGER START ── */}
       <section
         style={{
-          position: 'relative',
-          background: 'var(--hero-glow)',
-          padding: '64px 20px 56px',
+          width: '100%',
+          padding: 'clamp(28px, 3.85vw, 58px) 24px 0',
         }}
       >
+        <div className="fm-container">
+        {/* Headline + Subcopy */}
+        <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto' }}>
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: 'var(--font-display)',
+              fontWeight: 400,
+              fontSize: 'clamp(34px, 3.65vw, 53px)',
+              lineHeight: 1.12,
+              letterSpacing: '0.008em',
+              textTransform: 'uppercase',
+              color: 'var(--text-primary)',
+            }}
+          >
+            ZERO GHOSTING.
+            <br />
+            VETTED CAMPUS SQUADS.
+          </h1>
+
+          <p
+            style={{
+              margin: 'clamp(12px, 1.3vw, 20px) auto 0',
+              maxWidth: 'clamp(320px, 40vw, 570px)',
+              fontFamily: 'var(--font-sans)',
+              fontWeight: 400,
+              fontSize: 'clamp(14.5px, 1.24vw, 18px)',
+              lineHeight: 1.5,
+              color: 'var(--text-secondary)',
+            }}
+          >
+            Form anti-ghosting study, lab, coding, and fitness squads via instant pitch notes, visible reliability %, and instant squad chat.
+          </p>
+        </div>
+
+        {/* Centerpiece: Interactive Notched Admission-Pass Ticket */}
         <div
+          className="fm-ticket-notched"
           style={{
-            maxWidth: 1200,
-            margin: '0 auto',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: 48,
-            alignItems: 'center',
+            marginTop: 'clamp(20px, 2.7vw, 42px)',
+            width: '100%',
+            minHeight: 'clamp(208px, 16.2vw, 238px)',
           }}
         >
-          {/* Left column */}
-          <div>
+          <ScallopEdge side="left" />
+          <ScallopEdge side="right" />
+
+          <div className="fm-tear-notch-top" style={{ left: '71.5%' }} aria-hidden="true">
+            <div className="fm-tear-notch-circle" />
+          </div>
+          <div className="fm-tear-notch-bottom" style={{ left: '71.5%' }} aria-hidden="true">
+            <div className="fm-tear-notch-circle" />
+          </div>
+
+          <div
+            className="fm-hero-pass-grid"
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '14% minmax(0, 1fr) 28.5%',
+              minHeight: 211,
+              alignItems: 'stretch',
+            }}
+          >
+            {/* Col 1: Punched Slot Capacity Meter */}
             <div
+              className="fm-hero-slots-col"
               style={{
-                display: 'inline-flex',
+                display: 'flex',
+                flexDirection: 'column',
                 alignItems: 'center',
-                gap: 8,
-                padding: '6px 16px',
-                background: 'rgba(16,185,129,0.1)',
-                border: '1px solid rgba(16,185,129,0.25)',
-                borderRadius: 9999,
-                marginBottom: 24,
-                boxShadow: '0 1px 3px rgba(16,185,129,0.1)',
-              }}
-            >
-              <span
-                className="pulse-dot"
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  background: '#10B981',
-                  display: 'inline-block',
-                }}
-              />
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#059669', letterSpacing: '0.05em' }}>
-                247 ACTIVE LOBBIES RIGHT NOW
-              </span>
-            </div>
-
-            <h1
-              style={{
-                margin: '0 0 20px',
-                fontSize: 'clamp(34px, 5.2vw, 54px)',
-                fontWeight: 900,
-                color: 'var(--text-primary)',
-                lineHeight: 1.15,
-                letterSpacing: '-0.03em',
-              }}
-            >
-              Find Teammates{' '}
-              <span
-                style={{
-                  background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                Instantly.
-              </span>
-              <br />
-              No Event Planning Overhead.
-            </h1>
-
-            <p style={{ margin: '0 0 32px', fontSize: 17, color: 'var(--text-muted)', lineHeight: 1.7, maxWidth: 500 }}>
-              Post a lobby, get matched by interest tags, and team up in real-time. No scheduling hell.
-            </p>
-
-            <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginBottom: 36, flexWrap: 'wrap' }}>
-              <button
-                onClick={onAuth}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  background: '#6366F1',
-                  color: '#FFFFFF',
-                  padding: '12px 24px',
-                  borderRadius: 12,
-                  fontSize: 15,
-                  fontWeight: 700,
-                  border: 'none',
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 14px rgba(99,102,241,0.35)',
-                  transition: 'all 0.15s ease',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.background = '#4F46E5'
-                  e.currentTarget.style.transform = 'translateY(-1px)'
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.background = '#6366F1'
-                  e.currentTarget.style.transform = 'translateY(0)'
-                }}
-              >
-                <span>⚡</span>
-                <span>Create a Lobby</span>
-              </button>
-              
-              <button
-                onClick={() => onNav('feed')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--primary-text)',
-                  fontSize: 15,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font-inter)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  padding: '10px 14px',
-                }}
-                onMouseEnter={e => e.currentTarget.style.textDecoration = 'underline'}
-                onMouseLeave={e => e.currentTarget.style.textDecoration = 'none'}
-              >
-                Browse Active Feed →
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {['⚡ Low Latency Chat', '🎯 Smart Matching', '🛡️ Zero Spam'].map(chip => (
-                <div
-                  key={chip}
-                  style={{
-                    padding: '6px 14px',
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-subtle)',
-                    borderRadius: 9999,
-                    fontSize: 13,
-                    color: 'var(--text-secondary)',
-                    fontWeight: 600,
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.03)',
-                  }}
-                >
-                  {chip}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right column: Floating Preview Card */}
-          <div style={{ position: 'relative', maxWidth: 440, margin: '0 auto', width: '100%' }}>
-            <div
-              style={{
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 20,
-                padding: 26,
-                boxShadow: 'var(--card-shadow-hover)',
+                justifyContent: 'center',
+                padding: '20px 14px 20px 22px',
                 position: 'relative',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Avatar initials="AN" size={42} />
-                  <div>
-                    <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--text-primary)' }}>Abu Nasim</div>
-                    <div style={{ fontSize: 12, color: 'var(--text-faint)' }}>@Error-nasim · Just now</div>
-                  </div>
-                </div>
-                <StatusBadge status="Open" />
-              </div>
-
-              <div style={{ fontSize: 17, fontWeight: 800, color: 'var(--text-primary)', marginBottom: 12, lineHeight: 1.35 }}>
-                Valorant Ranked Push — Diamond to Immortal
-              </div>
-
-              <div style={{ display: 'flex', gap: 6, marginBottom: 18, flexWrap: 'wrap' }}>
-                <Tag t="#gaming" small />
-                <Tag t="#valorant" small />
-                <Tag t="#ranked" small />
-              </div>
-
-              <CapacityBar joined={2} max={4} />
-
-              <div style={{ marginTop: 20 }}>
-                <button
-                  onClick={onAuth}
-                  style={{
-                    width: '100%',
-                    padding: '12px 18px',
-                    borderRadius: 12,
-                    background: 'var(--primary-light)',
-                    color: 'var(--primary-text)',
-                    border: '1px solid var(--primary-border)',
-                    fontSize: 14,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.opacity = '0.9'
-                    e.currentTarget.style.transform = 'translateY(-1px)'
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.opacity = '1'
-                    e.currentTarget.style.transform = 'translateY(0)'
-                  }}
-                >
-                  ✦ I'm In
-                </button>
-              </div>
-            </div>
-
-            {/* Floating Match Score badge */}
-            <div
-              style={{
-                position: 'absolute',
-                top: -14,
-                right: -14,
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 14,
-                padding: '8px 16px',
-                boxShadow: '0 8px 24px rgba(0,0,0,0.08)',
-                textAlign: 'center',
-                zIndex: 10,
-              }}
-            >
-              <div style={{ fontSize: 10, color: 'var(--text-muted)', letterSpacing: '0.08em', fontWeight: 700, marginBottom: 2 }}>
-                MATCH SCORE
-              </div>
-              <div style={{ fontSize: 22, fontWeight: 900, color: '#10B981', fontFamily: 'var(--font-mono)' }}>
-                97%
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── HOW IT WORKS ── */}
-      <section id="how-it-works" style={{ maxWidth: 1200, margin: '0 auto', padding: '60px 20px 72px', scrollMarginTop: '80px' }}>
-        <div style={{ textAlign: 'center', marginBottom: 44 }}>
-          <h2 style={{ margin: '0 0 10px', fontSize: 32, fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            How It Works
-          </h2>
-          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 16 }}>Three steps from solo to squad.</p>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 24 }}>
-          {[
-            {
-              num: '01',
-              icon: '📝',
-              title: 'Post or Search',
-              desc: 'Create a lobby with activity type, tags, and teammate count — or browse the live feed filtered by your interests.',
-            },
-            {
-              num: '02',
-              icon: '✋',
-              title: "One-Click 'I'm In'",
-              desc: 'Tap I\'m In on any open lobby. The host reviews your message and accepts or declines — all within FindMate.',
-            },
-            {
-              num: '03',
-              icon: '🎮',
-              title: 'Coordinate & Play',
-              desc: 'Accepted members get instant access to the group chat. DM teammates or your host directly for coordination.',
-            },
-          ].map(step => (
-            <div
-              key={step.num}
-              style={{
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 18,
-                padding: '30px 26px',
-                boxShadow: 'var(--card-shadow)',
-                transition: 'transform 0.2s, box-shadow 0.2s',
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.transform = 'translateY(-2px)'
-                e.currentTarget.style.boxShadow = 'var(--card-shadow-hover)'
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.transform = 'translateY(0)'
-                e.currentTarget.style.boxShadow = 'var(--card-shadow)'
               }}
             >
               <div
                 style={{
-                  fontSize: 13,
-                  fontWeight: 800,
-                  color: '#6366F1',
-                  letterSpacing: '0.1em',
-                  fontFamily: 'var(--font-mono)',
-                  marginBottom: 14,
+                  position: 'absolute',
+                  right: 0,
+                  top: 28,
+                  bottom: 28,
+                  width: 1,
+                  background: 'var(--border-ink)',
+                }}
+                aria-hidden="true"
+              />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 10 }}>
+                {[0, 1, 2].map((idx) => (
+                  <span
+                    key={idx}
+                    style={{
+                      width: 14,
+                      height: 14,
+                      borderRadius: '50%',
+                      background: 'var(--text-primary)',
+                      display: 'inline-block',
+                    }}
+                  />
+                ))}
+                <span
+                  style={{
+                    width: 14,
+                    height: 14,
+                    borderRadius: '50%',
+                    border: '2px solid var(--verified)',
+                    background: demoAdmitted ? 'var(--verified)' : 'transparent',
+                    display: 'inline-block',
+                    transition: 'background-color 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
+                    transform: demoAdmitted ? 'scale(1.12)' : 'scale(1)',
+                  }}
+                />
+              </div>
+              <span
+                className="tabular-nums"
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.04em',
+                  color: 'var(--verified-ink)',
+                  textTransform: 'uppercase',
                 }}
               >
-                {step.num}
-              </div>
-              <div style={{ fontSize: 32, marginBottom: 14 }}>{step.icon}</div>
-              <h3 style={{ margin: '0 0 10px', fontSize: 19, fontWeight: 800, color: 'var(--text-primary)' }}>{step.title}</h3>
-              <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.7 }}>{step.desc}</p>
+                {demoAdmitted ? 'SQUAD LOCKED' : '1 SLOT OPEN'}
+              </span>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* ── LIVE LOBBY FEED PREVIEW ── */}
-      <section style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px 88px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-              Live Lobby Feed
-            </h2>
-            <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--text-muted)' }}>
-              Real-time active teams waiting for players
-            </p>
-          </div>
-          <button
-            onClick={() => onNav('feed')}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--primary-text)',
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: 'pointer',
-              fontFamily: 'var(--font-inter)',
-            }}
-          >
-            View All →
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-          {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              style={{
-                padding: '6px 16px',
-                borderRadius: 9999,
-                background: activeCategory === cat ? '#6366F1' : 'var(--bg-surface)',
-                border: `1px solid ${activeCategory === cat ? '#6366F1' : 'var(--border-subtle)'}`,
-                color: activeCategory === cat ? '#FFFFFF' : 'var(--text-muted)',
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: 'pointer',
-                transition: 'all 0.15s',
-              }}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
-          {previewLobbies.map(l => (
+            {/* Col 2: Main Campus Lobby Pass Details */}
             <div
-              key={l.id}
-              onClick={onAuth}
               style={{
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 18,
-                padding: '22px 24px',
-                cursor: 'pointer',
-                boxShadow: 'var(--card-shadow)',
-                transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
-              }}
-              onMouseEnter={e => {
-                e.currentTarget.style.borderColor = '#6366F1'
-                e.currentTarget.style.transform = 'translateY(-2px)'
-                e.currentTarget.style.boxShadow = 'var(--card-shadow-hover)'
-              }}
-              onMouseLeave={e => {
-                e.currentTarget.style.borderColor = 'var(--border-subtle)'
-                e.currentTarget.style.transform = 'translateY(0)'
-                e.currentTarget.style.boxShadow = 'var(--card-shadow)'
+                padding: '28px 26px 20px 18px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <Avatar initials={l.avatar} size={38} />
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>{l.host}</div>
-                    <div style={{ fontSize: 12, color: 'var(--text-faint)' }}>@{l.handle} · {l.time}</div>
-                  </div>
-                </div>
-                <StatusBadge status={l.status} />
+              <div
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.055em',
+                  textTransform: 'uppercase',
+                  color: 'var(--primary-text)',
+                }}
+              >
+                SAMPLE CAMPUS PASS
               </div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 10, lineHeight: 1.35 }}>
-                {l.title}
-              </div>
-              <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
-                {l.tags?.map(t => <Tag key={t} t={t} small />)}
-              </div>
-              <CapacityBar joined={l.joined} max={l.max} />
-            </div>
-          ))}
-        </div>
-      </section>
 
-      {/* ── FOOTER ── */}
-      <footer
-        style={{
-          borderTop: '1px solid var(--border-subtle)',
-          padding: '56px 20px 32px',
-          background: 'var(--bg-surface)',
-          transition: 'background-color 0.2s ease, border-color 0.2s ease',
-        }}
-      >
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          {/* Top row: Brand left + 4 feature cards right */}
-          <div
-            style={{
-              display: 'flex',
-              gap: 40,
-              alignItems: 'flex-start',
-              flexWrap: 'wrap',
-              marginBottom: 44,
-            }}
-          >
-            {/* Left brand column */}
-            <div style={{ flex: '1 1 280px', maxWidth: 320 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    background: 'linear-gradient(135deg, #6366F1, #8B5CF6)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 2px 10px rgba(99,102,241,0.3)',
-                    flexShrink: 0,
-                  }}
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <circle cx="12" cy="12" r="3" fill="#FFFFFF" />
-                    <circle cx="12" cy="4" r="2" fill="#FFFFFF" />
-                    <circle cx="5" cy="18" r="2" fill="#FFFFFF" />
-                    <circle cx="19" cy="18" r="2" fill="#FFFFFF" />
-                    <path d="M12 6v3M6.5 16.5l3.5-3M17.5 16.5l-3.5-3" stroke="#FFFFFF" strokeWidth="1.8" />
-                  </svg>
-                </div>
-                <div>
-                  <div style={{ fontWeight: 900, fontSize: 18, color: 'var(--text-primary)', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-                    FindMate
-                  </div>
-                  <div
+              <div
+                style={{
+                  marginTop: 6,
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 400,
+                  fontSize: 'clamp(22px, 2.4vw, 27px)',
+                  lineHeight: 1.12,
+                  letterSpacing: '0.002em',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                #CSE416 COMPILER LAB REPORT
+              </div>
+
+              <div
+                className="tabular-nums"
+                style={{
+                  marginTop: 8,
+                  fontSize: 14,
+                  fontWeight: 400,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                {demoAdmitted ? '4/4 SLOTS' : '3/4 SLOTS'} &nbsp;·&nbsp; Campus Lab 402 &nbsp;·&nbsp; Tonight 8:00 PM
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14, marginLeft: 3 }}>
+                {['#cse416', '#labreport', '#coding'].map((tag) => (
+                  <span
+                    key={tag}
                     style={{
-                      fontSize: 10,
-                      fontWeight: 800,
-                      color: 'var(--primary-text)',
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                      marginTop: 2,
+                      fontSize: 11.5,
+                      fontWeight: 500,
+                      letterSpacing: '-0.015em',
+                      color: 'var(--text-secondary)',
+                      border: '1px solid var(--text-faint)',
+                      borderRadius: 5,
+                      padding: '2px 9px',
+                      lineHeight: 1.45,
+                      background: 'transparent',
                     }}
                   >
-                    FIND YOUR PEOPLE
-                  </div>
-                </div>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <div
+                className="tabular-nums"
+                style={{
+                  marginTop: 11,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontSize: 12.5,
+                  fontWeight: 500,
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <span>Host: @rimon21</span>
+                <span aria-hidden="true">·</span>
+                <VerifiedDotIcon />
+                <span style={{ fontWeight: 600 }}>99% Reliable (sample)</span>
+              </div>
+            </div>
+
+            {/* Col 3: Perforated Tear-Off Incoming Pitch Stub */}
+            <div
+              className="fm-hero-stub-col"
+              style={{
+                position: 'relative',
+                borderLeft: '1.5px dashed var(--border-ink)',
+                padding: '17px 22px 14px 20px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'flex-start',
+              }}
+            >
+              <img
+                src="/assets/plates/reliability-stamp.png"
+                alt="98% Reliable sample witness stamp"
+                className={demoAdmitted ? 'fm-stamp-settled' : undefined}
+                style={{
+                  position: 'absolute',
+                  top: 4,
+                  right: 12,
+                  width: 'clamp(70px, 5.8vw, 84px)',
+                  height: 'clamp(66px, 5.5vw, 79px)',
+                  objectFit: 'contain',
+                  pointerEvents: 'none',
+                }}
+              />
+
+              <div
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.03em',
+                  textTransform: 'uppercase',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                INCOMING PITCH SLIP
+              </div>
+
+              <div
+                style={{
+                  marginTop: 7,
+                  fontSize: 14.5,
+                  fontWeight: 700,
+                  letterSpacing: '-0.01em',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                @tariq_cse
               </div>
 
               <p
                 style={{
-                  margin: 0,
-                  fontSize: 13.5,
-                  color: 'var(--text-muted)',
-                  lineHeight: 1.65,
+                  margin: '7px 0 0',
+                  fontSize: 13,
+                  lineHeight: 1.42,
+                  color: 'var(--text-secondary)',
+                  maxWidth: 236,
                 }}
               >
-                A place for spontaneous team-ups. Discover active groups, match through shared interests, and turn a quick idea into a great session together.
+                Finished parser AST, ready to write test cases and figures tonight
               </p>
-            </div>
 
-            {/* Right side: 4 feature / action cards */}
-            <div
-              style={{
-                flex: '2 1 600px',
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-                gap: 16,
-              }}
-            >
-              {/* Card 1: Contact admin */}
-              <div
+              <button
+                type="button"
+                onClick={() => setDemoAdmitted((prev) => !prev)}
                 style={{
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 16,
-                  padding: '20px 18px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  boxShadow: 'var(--card-shadow)',
-                  transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)'
-                  e.currentTarget.style.transform = 'translateY(-2px)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow-hover)'
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'var(--border-subtle)'
-                  e.currentTarget.style.transform = 'translateY(0)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow)'
-                }}
-              >
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    background: 'var(--primary-light)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 14,
-                    flexShrink: 0,
-                  }}
-                >
-                  <MailIcon size={18} color="var(--primary-text)" />
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                  Contact admin
-                </div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.45, marginBottom: 16, flex: 1 }}>
-                  Questions, reports, or account help.
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <a
-                    href="mailto:support@findmate.app"
-                    style={{
-                      fontSize: 12,
-                      fontWeight: 700,
-                      color: 'var(--primary-text)',
-                      textDecoration: 'none',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 3,
-                      transition: 'opacity 0.15s',
-                    }}
-                    onMouseEnter={e => e.currentTarget.style.opacity = '0.8'}
-                    onMouseLeave={e => e.currentTarget.style.opacity = '1'}
-                  >
-                    support@findmate.app ↗
-                  </a>
-                  <Link
-                    to="/admin"
-                    style={{
-                      fontSize: 11.5,
-                      fontWeight: 700,
-                      color: 'var(--primary-text)',
-                      textDecoration: 'none',
-                      background: 'var(--primary-light)',
-                      border: '1px solid var(--primary-border)',
-                      padding: '2px 8px',
-                      borderRadius: 6,
-                      transition: 'opacity 0.15s',
-                    }}
-                    onMouseEnter={e => e.currentTarget.style.opacity = '0.8'}
-                    onMouseLeave={e => e.currentTarget.style.opacity = '1'}
-                  >
-                    Admin Panel →
-                  </Link>
-                </div>
-              </div>
-
-              {/* Card 2: Discover */}
-              <div
-                onClick={() => onNav('feed')}
-                style={{
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 16,
-                  padding: '20px 18px',
-                  display: 'flex',
-                  flexDirection: 'column',
+                  marginTop: 15,
+                  width: '100%',
+                  height: 36,
+                  borderRadius: 6,
+                  border: 'none',
+                  background: demoAdmitted ? 'var(--verified)' : 'var(--primary)',
+                  color: '#FFFFFF',
+                  fontSize: 12.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.03em',
                   cursor: 'pointer',
-                  boxShadow: 'var(--card-shadow)',
-                  transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)'
-                  e.currentTarget.style.transform = 'translateY(-2px)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow-hover)'
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'var(--border-subtle)'
-                  e.currentTarget.style.transform = 'translateY(0)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow)'
+                  transition: 'background-color 0.16s ease, transform 0.12s ease',
                 }}
               >
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    background: 'var(--primary-light)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 14,
-                    flexShrink: 0,
-                  }}
-                >
-                  <SearchIcon size={18} color="var(--primary-text)" />
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                  Discover
-                </div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.45 }}>
-                  Find active lobbies that fit your interests.
-                </div>
-              </div>
+                {demoAdmitted ? 'ADMITTED — CHAT OPEN' : 'ADMIT TO SQUAD'}
+              </button>
 
-              {/* Card 3: Match */}
               <div
-                onClick={() => onNav('feed')}
                 style={{
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 16,
-                  padding: '20px 18px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  cursor: 'pointer',
-                  boxShadow: 'var(--card-shadow)',
-                  transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)'
-                  e.currentTarget.style.transform = 'translateY(-2px)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow-hover)'
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'var(--border-subtle)'
-                  e.currentTarget.style.transform = 'translateY(0)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow)'
-                }}
-              >
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    background: 'var(--primary-light)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 14,
-                    flexShrink: 0,
-                  }}
-                >
-                  <SparklesIcon size={18} color="var(--primary-text)" />
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                  Match
-                </div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.45 }}>
-                  Connect through shared tags and activities.
-                </div>
-              </div>
-
-              {/* Card 4: Team up */}
-              <div
-                onClick={onAuth}
-                style={{
-                  background: 'var(--bg-card)',
-                  border: '1px solid var(--border-subtle)',
-                  borderRadius: 16,
-                  padding: '20px 18px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  cursor: 'pointer',
-                  boxShadow: 'var(--card-shadow)',
-                  transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s',
-                }}
-                onMouseEnter={e => {
-                  e.currentTarget.style.borderColor = 'rgba(99,102,241,0.4)'
-                  e.currentTarget.style.transform = 'translateY(-2px)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow-hover)'
-                }}
-                onMouseLeave={e => {
-                  e.currentTarget.style.borderColor = 'var(--border-subtle)'
-                  e.currentTarget.style.transform = 'translateY(0)'
-                  e.currentTarget.style.boxShadow = 'var(--card-shadow)'
-                }}
-              >
-                <div
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    background: 'var(--primary-light)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 14,
-                    flexShrink: 0,
-                  }}
-                >
-                  <ChatBubbleIcon size={18} color="var(--primary-text)" />
-                </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)', marginBottom: 6 }}>
-                  Team up
-                </div>
-                <div style={{ fontSize: 12.5, color: 'var(--text-muted)', lineHeight: 1.45 }}>
-                  Move from request to conversation quickly.
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Horizontal Divider Line */}
-          <div
-            style={{
-              height: 1,
-              background: 'var(--border-subtle)',
-              marginBottom: 24,
-            }}
-          />
-
-          {/* Bottom row: copyright left, active lobbies & community-first right */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 16,
-              fontSize: 12,
-              color: 'var(--text-faint)',
-            }}
-          >
-            <div>© 2026 FindMate. Made for better team-ups.</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span
-                  className="pulse-dot"
-                  style={{
-                    width: 6,
-                    height: 6,
-                    borderRadius: '50%',
-                    background: '#10B981',
-                    display: 'inline-block',
-                  }}
-                />
-                <span>247 active lobbies</span>
-              </div>
-              <span>Community-first</span>
-              <Link
-                to="/admin"
-                style={{
-                  color: 'var(--text-muted)',
-                  textDecoration: 'none',
-                  fontSize: 12,
+                  marginTop: 6,
+                  textAlign: 'center',
+                  fontSize: 10.5,
                   fontWeight: 600,
-                  transition: 'color 0.15s',
+                  letterSpacing: '0.04em',
+                  textTransform: 'uppercase',
+                  color: demoAdmitted ? 'var(--verified-ink)' : 'var(--text-muted)',
                 }}
-                onMouseEnter={e => e.currentTarget.style.color = 'var(--primary-text)'}
-                onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
               >
-                Admin
-              </Link>
+                {demoAdmitted ? 'SQUAD CHAT UNLOCKED · CLICK TO RESET' : 'UNLOCKS SQUAD CHAT'}
+              </div>
             </div>
           </div>
         </div>
-      </footer>
-    </div>
+
+        {/* Primary Action Buttons */}
+        <div
+          style={{
+            marginTop: 'clamp(14px, 1.45vw, 22px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 14,
+            flexWrap: 'wrap',
+          }}
+        >
+          <button
+            type="button"
+            className="fm-cta-primary"
+            onClick={() => onNav('feed')}
+            style={{
+              height: 'clamp(44px, 3.4vw, 50px)',
+              minWidth: 'clamp(196px, 15.6vw, 224px)',
+              padding: '0 22px',
+              borderRadius: 7,
+              border: 'none',
+              background: 'var(--primary)',
+              color: '#FFFFFF',
+              fontSize: 'clamp(14px, 1.1vw, 16px)',
+              fontWeight: 600,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              transition: 'background-color 0.15s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'var(--primary-hover)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'var(--primary)'
+            }}
+          >
+            <span>Browse Live Lobbies</span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onAuth}
+            style={{
+              height: 'clamp(44px, 3.4vw, 50px)',
+              minWidth: 'clamp(144px, 11.4vw, 164px)',
+              padding: '0 20px',
+              borderRadius: 7,
+              border: '1.5px solid var(--border-ink)',
+              background: 'transparent',
+              color: 'var(--text-primary)',
+              fontSize: 'clamp(14px, 1.1vw, 16px)',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'background-color 0.15s ease',
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'var(--bg-surface-alt)'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent'
+            }}
+          >
+            Create a Lobby
+          </button>
+        </div>
+
+        {/* Category Filter Strip */}
+        <div
+          role="tablist"
+          aria-label="Campus lobby categories"
+          style={{
+            marginTop: 'clamp(28px, 3.2vw, 48px)',
+            border: '1.5px solid var(--border-ink)',
+            borderRadius: 8,
+            padding: '3px 6px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            overflowX: 'auto',
+            background: 'transparent',
+          }}
+        >
+          {categories.map((cat) => {
+            const active = activeCategory === cat
+            return (
+              <button
+                key={cat}
+                role="tab"
+                aria-selected={active}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                style={{
+                  border: 'none',
+                  borderRadius: 5,
+                  padding: '5px 14px',
+                  fontSize: 13.5,
+                  fontWeight: active ? 700 : 500,
+                  background: active ? 'var(--bg-surface-alt)' : 'transparent',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  whiteSpace: 'nowrap',
+                  transition: 'background-color 0.14s ease',
+                }}
+              >
+                {cat}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* ── LIVE CAMPUS LOBBIES LEDGER ── */}
+        <div
+          style={{
+            marginTop: 10,
+            border: '1.5px solid var(--border-ink)',
+            borderRadius: 8,
+            overflow: 'hidden',
+            backgroundColor: 'var(--bg-canvas)',
+            backgroundImage: 'var(--paper-texture)',
+            backgroundRepeat: 'repeat',
+            backgroundSize: '224px 224px',
+          }}
+        >
+          <div
+            className="tabular-nums"
+            style={{
+              padding: '10px 16px',
+              background: 'var(--bg-surface-alt)',
+              borderBottom: '1px solid var(--border-ink)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                color: 'var(--text-primary)',
+              }}
+            >
+              LIVE LOBBIES ({liveLobbies.length} ACTIVE)
+            </span>
+            <button
+              type="button"
+              onClick={() => onNav('feed')}
+              style={{
+                background: 'none',
+                border: 'none',
+                padding: 0,
+                fontSize: 12,
+                fontWeight: 700,
+                color: 'var(--primary-text)',
+                cursor: 'pointer',
+              }}
+            >
+              Open Full Feed →
+            </button>
+          </div>
+
+          {filteredLobbies.length > 0 ? (
+            <div style={{ overflowX: 'auto' }}>
+              <div style={{ minWidth: 680 }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: '2.2fr 0.85fr 1.55fr 1.4fr 0.85fr',
+                    padding: '10px 16px',
+                    borderBottom: '1px solid var(--border-subtle)',
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: '0.05em',
+                    textTransform: 'uppercase',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  <span>LOBBY / COURSE</span>
+                  <span>SLOTS</span>
+                  <span>MEETING TIME &amp; PLACE</span>
+                  <span>HOST &amp; RELIABILITY</span>
+                  <span>STATUS</span>
+                </div>
+
+                {filteredLobbies.map((lobby) => {
+                  const joined = Number(lobby.joined || 1)
+                  const max = Math.max(Number(lobby.max || 4), 1)
+                  const isFull = joined >= max || lobby.status === 'Full'
+                  return (
+                    <div
+                      key={lobby.id}
+                      onClick={() => (onSelectLobby ? onSelectLobby(lobby) : onNav('feed'))}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          if (onSelectLobby) onSelectLobby(lobby)
+                          else onNav('feed')
+                        }
+                      }}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '2.2fr 0.85fr 1.55fr 1.4fr 0.85fr',
+                        alignItems: 'center',
+                        padding: '14px 16px',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.14s ease',
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.background = 'var(--bg-surface-alt)'
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.background = 'transparent'
+                      }}
+                    >
+                      <div style={{ paddingRight: 12 }}>
+                        <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--text-primary)' }}>
+                          {lobby.title}
+                        </div>
+                        <div style={{ marginTop: 4, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                          {lobby.category && (
+                            <span
+                              style={{
+                                fontSize: 11,
+                                fontWeight: 700,
+                                color: 'var(--primary-text)',
+                                textTransform: 'uppercase',
+                                letterSpacing: '0.04em',
+                              }}
+                            >
+                              {lobby.category}
+                            </span>
+                          )}
+                          {(lobby.tags || []).slice(0, 3).map((t) => (
+                            <span key={t} style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                              {t.startsWith('#') ? t : `#${t}`}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="tabular-nums" style={{ fontFamily: 'var(--font-mono)', fontSize: 13, fontWeight: 600 }}>
+                        {joined}/{max}
+                      </div>
+
+                      <div style={{ fontSize: 13, color: 'var(--text-secondary)', paddingRight: 10 }}>
+                        {lobby.location || lobby.mode || 'Campus / Online'}
+                        {lobby.time ? ` · ${lobby.time}` : ''}
+                      </div>
+
+                      <div className="tabular-nums" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+                        <span style={{ fontWeight: 600 }}>@{lobby.handle || lobby.host || 'host'}</span>
+                        <VerifiedDotIcon />
+                        <span style={{ color: 'var(--text-secondary)' }}>{lobby.reliability ?? 98}%</span>
+                      </div>
+
+                      <div>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            fontSize: 11,
+                            fontWeight: 700,
+                            letterSpacing: '0.04em',
+                            textTransform: 'uppercase',
+                            padding: '4px 9px',
+                            borderRadius: 5,
+                            border: `1px solid ${isFull ? 'var(--border-subtle)' : 'var(--verified-border)'}`,
+                            background: isFull ? 'var(--bg-surface-alt)' : 'var(--verified-bg)',
+                            color: isFull ? 'var(--text-muted)' : 'var(--verified-ink)',
+                          }}
+                        >
+                          {isFull ? 'Full' : 'Open Pass'}
+                        </span>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          ) : (
+            <div
+              style={{
+                padding: '32px 20px',
+                textAlign: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 10,
+              }}
+            >
+              <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
+                No live {activeCategory === 'All' ? 'campus' : activeCategory} lobbies posted right now
+              </div>
+              <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-muted)', maxWidth: 440, lineHeight: 1.5 }}>
+                FindMate shows real live lobbies only — no filler posts. Open a pass for your next assignment, lab report, study session, or match.
+              </p>
+              <button
+                type="button"
+                onClick={onAuth}
+                style={{
+                  marginTop: 6,
+                  padding: '8px 18px',
+                  borderRadius: 6,
+                  border: '1.5px solid var(--border-ink)',
+                  background: 'transparent',
+                  color: 'var(--text-primary)',
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Post the First Lobby
+              </button>
+            </div>
+          )}
+        </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS: 3-STUB PERFORATED PASS WORKFLOW ── */}
+      <section
+        id="how-it-works"
+        style={{
+          width: '100%',
+          marginTop: 76,
+          padding: '0 24px',
+        }}
+      >
+        <div className="fm-container">
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: 16,
+            flexWrap: 'wrap',
+            marginBottom: 22,
+          }}
+        >
+          <div>
+            <h2
+              style={{
+                margin: 0,
+                fontFamily: 'var(--font-display)',
+                fontWeight: 400,
+                fontSize: 'clamp(28px, 3vw, 36px)',
+                letterSpacing: '0.01em',
+                textTransform: 'uppercase',
+                color: 'var(--text-primary)',
+              }}
+            >
+              HOW EVERY SQUAD LOCKS IN
+            </h2>
+            <p style={{ margin: '6px 0 0', fontSize: 15, color: 'var(--text-secondary)' }}>
+              Three steps from open slot to committed squad chat — built for coursework deadlines and campus sessions.
+            </p>
+          </div>
+        </div>
+
+        <div
+          className="fm-ticket fm-steps-grid"
+          style={{
+            borderRadius: 8,
+          }}
+        >
+          {[
+            {
+              title: '01 · POST THE MICRO-LOBBY',
+              body: 'Pick a category (Assignment, Lab Report, Study, Coding, Gaming, Sports, or Fitness), tag your course or game, set exact slot capacity, and choose campus room or online link.',
+              foot: 'ATOMIC SLOT COUNTER · REAL CAPACITY',
+            },
+            {
+              title: '02 · VET PITCH & RELIABILITY',
+              body: 'Seekers apply with a focused 5–300 character pitch note alongside their verified Reliability % and past team-ups. Hosts approve with one click — or seekers cancel cleanly anytime.',
+              foot: 'ZERO RANDOM JOINERS · ZERO GHOSTING',
+            },
+            {
+              title: '03 · UNLOCK SQUAD CHAT & RATE',
+              body: 'Approval locks the slot and automatically provisions a scoped Squad group chat plus 1-on-1 DMs. After the session wraps, teammate ratings update everyone’s Reliability %.',
+              foot: 'REAL-TIME SYNC · ISOLATED NOTIFICATIONS',
+            },
+          ].map((step) => (
+            <div
+              key={step.title}
+              className="fm-step-col"
+              style={{
+                padding: '28px 26px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 16,
+              }}
+            >
+              <div>
+                <h3
+                  style={{
+                    margin: '0 0 10px',
+                    fontFamily: 'var(--font-display)',
+                    fontWeight: 400,
+                    fontSize: 23,
+                    letterSpacing: '0.01em',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  {step.title}
+                </h3>
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                  {step.body}
+                </p>
+              </div>
+              <div
+                style={{
+                  paddingTop: 12,
+                  borderTop: '1px solid var(--border-subtle)',
+                  fontFamily: 'var(--font-mono)',
+                  fontSize: 10.5,
+                  fontWeight: 700,
+                  letterSpacing: '0.05em',
+                  color: 'var(--text-muted)',
+                }}
+              >
+                {step.foot}
+              </div>
+            </div>
+          ))}
+        </div>
+        </div>
+      </section>
+
+      {/* ── HONEST COMPARISON LEDGER ── */}
+      <section
+        style={{
+          width: '100%',
+          marginTop: 68,
+          padding: '0 24px',
+        }}
+      >
+        <div
+          className="fm-container fm-compare-grid"
+          style={{
+            border: '1.5px solid var(--border-ink)',
+            borderRadius: 8,
+            overflow: 'hidden',
+          }}
+        >
+          <div className="fm-compare-col-left" style={{ padding: '28px 26px' }}>
+            <h3
+              style={{
+                margin: '0 0 14px',
+                fontFamily: 'var(--font-display)',
+                fontWeight: 400,
+                fontSize: 24,
+                color: 'var(--text-primary)',
+              }}
+            >
+              NOISY GROUP CHATS &amp; FLAKY SIGN-UPS
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+              <li>Posting “anyone need a lab partner?” and losing replies under 80 unrelated messages.</li>
+              <li>Teammates saying “I’m in” and disappearing two hours before submission or match time.</li>
+              <li>Spinning up throwaway Discord servers or calendar invites just for one evening session.</li>
+            </ul>
+          </div>
+
+          <div style={{ padding: '28px 26px', background: 'var(--bg-surface-alt)' }}>
+            <h3
+              style={{
+                margin: '0 0 14px',
+                fontFamily: 'var(--font-display)',
+                fontWeight: 400,
+                fontSize: 24,
+                color: 'var(--text-primary)',
+              }}
+            >
+              FINDMATE ACCOUNTABLE MICRO-LOBBIES
+            </h3>
+            <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 14, lineHeight: 1.55, color: 'var(--text-secondary)' }}>
+              <li>Coursework (Assignment, Lab Report, Study) and play (Coding, Gaming, Sports, Fitness) indexed cleanly by tags.</li>
+              <li>Every slot is earned via a concise Pitch and visible Reliability % history backed by post-lobby ratings.</li>
+              <li>Approved teammates land straight in a dedicated Squad chat with zero message/notification clutter.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ── CLOSING CALLOUT + FOOTER ── */}
+      <section
+        style={{
+          width: '100%',
+          marginTop: 68,
+          padding: '0 24px 64px',
+        }}
+      >
+        <div className="fm-container">
+        <div
+          className="fm-ticket"
+          style={{
+            borderRadius: 8,
+            padding: '32px 28px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 24,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div>
+            <h2
+              style={{
+                margin: 0,
+                fontFamily: 'var(--font-display)',
+                fontWeight: 400,
+                fontSize: 'clamp(26px, 3vw, 34px)',
+                letterSpacing: '0.01em',
+                color: 'var(--text-primary)',
+              }}
+            >
+              NEED A RELIABLE TEAMMATE TONIGHT?
+            </h2>
+            <p style={{ margin: '6px 0 0', fontSize: 14.5, color: 'var(--text-secondary)' }}>
+              Browse open campus passes or post yours in under thirty seconds.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => onNav('feed')}
+              style={{
+                height: 44,
+                padding: '0 22px',
+                borderRadius: 7,
+                border: 'none',
+                background: 'var(--primary)',
+                color: '#FFFFFF',
+                fontSize: 14.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Browse Live Lobbies →
+            </button>
+            <button
+              type="button"
+              onClick={onAuth}
+              style={{
+                height: 44,
+                padding: '0 20px',
+                borderRadius: 7,
+                border: '1.5px solid var(--border-ink)',
+                background: 'transparent',
+                color: 'var(--text-primary)',
+                fontSize: 14.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Create a Lobby
+            </button>
+          </div>
+        </div>
+
+        <footer
+          style={{
+            marginTop: 40,
+            paddingTop: 22,
+            borderTop: '1px solid var(--border-ink)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+            flexWrap: 'wrap',
+            fontSize: 13,
+            color: 'var(--text-muted)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--text-primary)', fontWeight: 700 }}>
+            <TicketMarkSmall />
+            <span>FindMate</span>
+            <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>· Campus Micro-Lobby Matchmaking</span>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => onNav('feed')}
+              style={{ background: 'none', border: 'none', padding: 0, color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}
+            >
+              Explore Lobbies
+            </button>
+            <button
+              type="button"
+              onClick={onAuth}
+              style={{ background: 'none', border: 'none', padding: 0, color: 'var(--text-secondary)', cursor: 'pointer', fontSize: 13, fontWeight: 500 }}
+            >
+              Sign In
+            </button>
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 5,
+                  padding: '4px 10px',
+                  color: 'var(--text-primary)',
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                {theme === 'light' ? 'Switch to Dark Ink' : 'Switch to Ticket Stock'}
+              </button>
+            )}
+          </div>
+        </footer>
+        </div>
+      </section>
+    </main>
   )
 }

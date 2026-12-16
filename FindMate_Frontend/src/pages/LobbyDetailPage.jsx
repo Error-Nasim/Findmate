@@ -1,34 +1,85 @@
-// LobbyDetailView — Detailed single lobby page
+// LobbyDetailPage — Detailed single lobby page (/lobby/:id)
 // Header banner, host card, tags, location pill, roster with host badge and open slots (+), action bar with share & report
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import Avatar from "./Avatar.jsx";
-import Button from "./Button.jsx";
-import Tag from "./Tag.jsx";
-import StatusBadge from "./StatusBadge.jsx";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAppState } from "../context/AppStateContext.jsx";
+import Avatar from "../components/ui/Avatar.jsx";
+import Button from "../components/ui/Button.jsx";
+import Tag from "../components/ui/Tag.jsx";
+import StatusBadge from "../components/ui/StatusBadge.jsx";
 
-export default function LobbyDetailView({
-  lobby,
-  applicants = [],
-  currentUser = null,
-  isPending,
-  isAccepted,
-  onBack,
-  onJoin,
-  onCancelApplication,
-  onReport,
-  onGroupChat,
-  onMsgHost,
-  onCompleteLobby,
-  onEditLobby,
-  onRemoveMember,
-  onReviewApplicants,
-}) {
+export default function LobbyDetailPage(props = {}) {
+  const { id } = useParams();
   const navigate = useNavigate();
+  const appState = useAppState();
   const [copied, setCopied] = useState(false);
 
-  if (!lobby) return null;
+  const lobbies = props.lobbies ?? appState.lobbiesList ?? [];
+  const propLobby = props.lobby;
+  const applicants = props.applicants ?? appState.applicantsList ?? [];
+  const currentUser = props.currentUser ?? appState.currentUser ?? null;
+  const pendingIds = props.pendingIds ?? appState.computedPendingLobbyIds;
+  const acceptedIds = props.acceptedIds ?? appState.computedAcceptedLobbyIds;
+  const propIsPending = props.isPending;
+  const propIsAccepted = props.isAccepted;
+  const onBack = props.onBack;
+  const onJoin = props.onJoin ?? appState.handleJoinLobby;
+  const onCancelApplication =
+    props.onCancelApplication ?? appState.handleCancelApplication;
+  const onReport = props.onReport ?? appState.handleOpenReport;
+  const onGroupChat = props.onGroupChat ?? appState.openGroupChat;
+  const onMsgHost = props.onMsgHost ?? appState.handleMessageHost;
+  const onCompleteLobby = props.onCompleteLobby ?? appState.handleCompleteLobby;
+  const onEditLobby =
+    props.onEditLobby ?? ((l) => appState.setEditingLobby(l));
+  const onRemoveMember = props.onRemoveMember ?? appState.handleRemoveMember;
+  const onReviewApplicants =
+    props.onReviewApplicants ?? appState.openReviewApplicants;
+
+  const lobby = propLobby || lobbies.find((l) => String(l.id) === String(id));
+
+  if (!lobby) {
+    return (
+      <div
+        style={{
+          textAlign: "center",
+          padding: "80px 20px",
+          color: "var(--text-muted)",
+        }}
+      >
+        <h2>Lobby not found</h2>
+        <button
+          onClick={() => navigate("/feed")}
+          style={{
+            marginTop: 16,
+            padding: "10px 20px",
+            background: "#0856C8",
+            border: "none",
+            borderRadius: 10,
+            color: "#fff",
+            cursor: "pointer",
+            fontWeight: 700,
+          }}
+        >
+          ← Back to Feed
+        </button>
+      </div>
+    );
+  }
+
+  const isPending =
+    propIsPending ??
+    Boolean(pendingIds?.has(lobby.id) || pendingIds?.has(String(lobby.id)));
+  const isAccepted =
+    propIsAccepted ??
+    Boolean(acceptedIds?.has(lobby.id) || acceptedIds?.has(String(lobby.id)));
+
+  const handleBack = onBack || (() => navigate("/feed"));
+  const handleReportClick = () =>
+    onReport?.({ type: "lobby", id: lobby.id, name: lobby.title });
+  const handleGroupChatClick = () => onGroupChat?.(lobby.id);
+  const handleMsgHostClick = () => onMsgHost?.(lobby);
 
   const isHost =
     (currentUser?.handle && lobby.handle?.toLowerCase() === currentUser.handle.toLowerCase()) ||
@@ -79,13 +130,11 @@ export default function LobbyDetailView({
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const hostColor = lobby.color || "#6366F1";
-
   return (
     <div style={{ maxWidth: 840, margin: "0 auto", padding: "28px 20px 80px" }}>
       {/* Back button */}
       <button
-        onClick={onBack}
+        onClick={handleBack}
         style={{
           display: "flex",
           alignItems: "center",
@@ -99,8 +148,8 @@ export default function LobbyDetailView({
           marginBottom: 24,
           padding: 0,
         }}
-        onMouseEnter={e => e.currentTarget.style.color = '#6366F1'}
-        onMouseLeave={e => e.currentTarget.style.color = 'var(--text-muted)'}
+        onMouseEnter={(e) => (e.currentTarget.style.color = "#0856C8")}
+        onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-muted)")}
       >
         ← Back to Feed
       </button>
@@ -125,7 +174,8 @@ export default function LobbyDetailView({
             <span style={{ fontSize: 24 }}>✋</span>
             <div>
               <div style={{ fontSize: 15, fontWeight: 800, color: "#D97706" }}>
-                {pendingApplicants.length} {pendingApplicants.length === 1 ? "applicant is" : "applicants are"} waiting to join!
+                {pendingApplicants.length}{" "}
+                {pendingApplicants.length === 1 ? "applicant is" : "applicants are"} waiting to join!
               </div>
               <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 2 }}>
                 Review their pitch notes and decide who joins your squad.
@@ -147,12 +197,12 @@ export default function LobbyDetailView({
       {/* Completed Lobby Rating Banner */}
       {lobby.status === "Completed" && (
         <div
+          className="fm-ticket"
           style={{
             marginBottom: 20,
             padding: "16px 20px",
-            background: "linear-gradient(135deg, rgba(99,102,241,0.12), rgba(16,185,129,0.1))",
-            border: "1px solid rgba(99,102,241,0.25)",
-            borderRadius: 16,
+            background: "var(--bg-surface-alt)",
+            borderRadius: 8,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
@@ -160,31 +210,27 @@ export default function LobbyDetailView({
             gap: 12,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 24 }}>🏆</span>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: "var(--text-primary)" }}>
-                This lobby session has been completed!
-              </div>
-              <div style={{ fontSize: 12.5, color: "var(--text-muted)" }}>
-                Share your feedback and rate the host & squad members.
-              </div>
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 800, color: "var(--text-primary)" }}>
+              This lobby session has been completed
+            </div>
+            <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+              Rate the host &amp; squad members to update everyone’s Reliability %.
             </div>
           </div>
           {onCompleteLobby && (
             <Button v="primary" sm onClick={() => onCompleteLobby(lobby.id)}>
-              ⭐ Rate Teammates
+              Rate Teammates
             </Button>
           )}
         </div>
       )}
 
-      {/* Host Card with Banner */}
+      {/* Host Pass Header Card */}
       <div
+        className="fm-ticket"
         style={{
-          background: "var(--bg-card)",
-          border: "1px solid var(--border-subtle)",
-          borderRadius: 18,
+          borderRadius: 8,
           overflow: "hidden",
           marginBottom: 20,
           boxShadow: "var(--card-shadow)",
@@ -192,8 +238,9 @@ export default function LobbyDetailView({
       >
         <div
           style={{
-            height: 90,
-            background: `linear-gradient(135deg, ${hostColor}22, ${hostColor}08)`,
+            height: 76,
+            background: "var(--bg-surface-alt)",
+            borderBottom: "1.5px dashed var(--border-ink)",
             position: "relative",
           }}
         >
@@ -259,7 +306,7 @@ export default function LobbyDetailView({
             <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
               <StatusBadge status={lobby.status} />
               {!isHost && isAccepted && (
-                <Button v="ghost" sm onClick={onMsgHost}>
+                <Button v="ghost" sm onClick={handleMsgHostClick}>
                   ✉️ Message Host
                 </Button>
               )}
@@ -311,7 +358,7 @@ export default function LobbyDetailView({
               gap: 6,
               padding: "4px 12px",
               background:
-                lobby.location === "Discord" ? "rgba(99,102,241,0.1)" : "rgba(16,185,129,0.1)",
+                lobby.location === "Discord" ? "var(--primary-light)" : "rgba(16,185,129,0.1)",
               borderRadius: 20,
               fontSize: 13,
               color: lobby.location === "Discord" ? "var(--primary-text)" : "#059669",
@@ -374,7 +421,11 @@ export default function LobbyDetailView({
                   navigate(`/profile/${member.handle.replace(/^@/, "")}`);
                 }
               }}
-              title={member.name ? `${member.name} (@${member.handle?.replace(/^@/, "")})` : member.handle}
+              title={
+                member.name
+                  ? `${member.name} (@${member.handle?.replace(/^@/, "")})`
+                  : member.handle
+              }
               onMouseEnter={(e) => {
                 if (member.handle) e.currentTarget.style.transform = "translateY(-2px)";
               }}
@@ -382,7 +433,13 @@ export default function LobbyDetailView({
                 if (member.handle) e.currentTarget.style.transform = "translateY(0)";
               }}
             >
-              <Avatar initials={member.avatar || (member.name ? member.name.slice(0, 2).toUpperCase() : "ME")} size={48} />
+              <Avatar
+                initials={
+                  member.avatar ||
+                  (member.name ? member.name.slice(0, 2).toUpperCase() : "ME")
+                }
+                size={48}
+              />
               <div
                 style={{
                   fontSize: 11,
@@ -395,12 +452,16 @@ export default function LobbyDetailView({
                   whiteSpace: "nowrap",
                 }}
               >
-                {member.handle ? (member.handle.startsWith("@") ? member.handle : `@${member.handle}`) : member.name}
+                {member.handle
+                  ? member.handle.startsWith("@")
+                    ? member.handle
+                    : `@${member.handle}`
+                  : member.name}
               </div>
               <div
                 style={{
                   fontSize: 10,
-                  color: member.isHost ? "#6366F1" : "#10B981",
+                  color: member.isHost ? "#0856C8" : "#10B981",
                   fontWeight: 800,
                   marginTop: 2,
                   textTransform: "uppercase",
@@ -413,7 +474,11 @@ export default function LobbyDetailView({
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (window.confirm(`Are you sure you want to remove ${member.name || member.handle} from this lobby?`)) {
+                    if (
+                      window.confirm(
+                        `Are you sure you want to remove ${member.name || member.handle} from this lobby?`
+                      )
+                    ) {
                       onRemoveMember(lobby.id, member);
                     }
                   }}
@@ -477,27 +542,27 @@ export default function LobbyDetailView({
           {isHost ? (
             <div style={{ display: "flex", gap: 10, width: "100%", flexWrap: "wrap" }}>
               <button
-                onClick={onGroupChat}
+                onClick={handleGroupChatClick}
                 style={{
                   flex: 1,
                   minWidth: 160,
                   padding: "12px 18px",
                   borderRadius: 10,
-                  background: "#6366F1",
+                  background: "#0856C8",
                   color: "#FFFFFF",
                   border: "none",
                   fontSize: 14,
                   fontWeight: 700,
                   cursor: "pointer",
-                  boxShadow: "0 2px 8px rgba(99,102,241,0.25)",
+                  boxShadow: "none",
                   transition: "all 0.15s ease",
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = "#4F46E5";
+                  e.currentTarget.style.background = "#0644A0";
                   e.currentTarget.style.transform = "translateY(-1px)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = "#6366F1";
+                  e.currentTarget.style.background = "#0856C8";
                   e.currentTarget.style.transform = "translateY(0)";
                 }}
               >
@@ -540,7 +605,7 @@ export default function LobbyDetailView({
               )}
             </div>
           ) : isAccepted ? (
-            <Button v="ghost" full onClick={onGroupChat}>
+            <Button v="ghost" full onClick={handleGroupChatClick}>
               💬 Open Group Chat
             </Button>
           ) : isPending ? (
@@ -597,25 +662,25 @@ export default function LobbyDetailView({
             <button
               onClick={() => onJoin(lobby.id)}
               style={{
-                width: '100%',
-                padding: '12px 18px',
+                width: "100%",
+                padding: "12px 18px",
                 borderRadius: 10,
-                background: '#6366F1',
-                color: '#FFFFFF',
-                border: 'none',
+                background: "#0856C8",
+                color: "#FFFFFF",
+                border: "none",
                 fontSize: 14,
                 fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(99,102,241,0.25)',
-                transition: 'all 0.15s ease',
+                cursor: "pointer",
+                boxShadow: "none",
+                transition: "all 0.15s ease",
               }}
-              onMouseEnter={e => {
-                e.currentTarget.style.background = '#4F46E5'
-                e.currentTarget.style.transform = 'translateY(-1px)'
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = "#0644A0";
+                e.currentTarget.style.transform = "translateY(-1px)";
               }}
-              onMouseLeave={e => {
-                e.currentTarget.style.background = '#6366F1'
-                e.currentTarget.style.transform = 'translateY(0)'
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "#0856C8";
+                e.currentTarget.style.transform = "translateY(0)";
               }}
             >
               ✦ I'm In
@@ -632,7 +697,7 @@ export default function LobbyDetailView({
         </Button>
 
         <button
-          onClick={onReport}
+          onClick={handleReportClick}
           title="Report Lobby"
           style={{
             background: "var(--bg-surface)",
