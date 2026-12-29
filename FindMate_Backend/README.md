@@ -3,7 +3,7 @@
 [![Production API](https://img.shields.io/badge/Live_API-Render_Live-46E3B7?style=flat-square&logo=render&logoColor=white)](https://findmate-dctf.onrender.com/api/health)
 [![Cloud Database](https://img.shields.io/badge/Database-Neon_Postgres_18-00E599?style=flat-square&logo=postgresql&logoColor=white)](https://neon.tech/)
 [![Live App](https://img.shields.io/badge/Live_App-findmate--psi.vercel.app-2ea44f?style=flat-square&logo=vercel&logoColor=white)](https://findmate-psi.vercel.app/)
-[![Go Version](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://golang.org/)
+[![Go Version](https://img.shields.io/badge/Go-1.24_(1.22+)-00ADD8?style=flat-square&logo=go&logoColor=white)](https://golang.org/)
 [![Architecture](<https://img.shields.io/badge/Architecture-Domain--Driven_Design_(DDD)-indigo?style=flat-square>)](./domain/)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL_16-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![ORM / Data Access](https://img.shields.io/badge/Data_Access-sqlx-blue?style=flat-square)](https://github.com/jmoiron/sqlx)
@@ -70,7 +70,7 @@ flowchart TD
     end
 
     subgraph Persistence["Database (localhost:5432)"]
-        PG[("PostgreSQL 16: findmate\n7 Automated SQL Migrations")]
+        PG[("PostgreSQL 16+: findmate\n9 Automated SQL Migrations")]
     end
 
     SPA -->|"JSON over HTTP"| MUX
@@ -121,8 +121,9 @@ flowchart TD
 ```text
 FindMate_Backend/
 ├── main.go                      # Application bootstrap & entry point
-├── findmate-server              # Compiled production executable binary
-├── go.mod                       # Go module dependency manifest
+├── main_test.go                 # Top-level backend domain & model unit tests
+├── Dockerfile                   # Multi-stage Alpine container build for Render
+├── go.mod                       # Go 1.24 module dependency manifest
 ├── go.sum                       # Cryptographic checksum lockfile
 ├── .env.example                 # Environment configuration template
 │
@@ -153,15 +154,16 @@ FindMate_Backend/
 │   └── email/
 │       └── sender.go            # Multi-provider email engine (EmailJS, Resend, Brevo, SMTP with timeout)
 │
-├── migrations/                  # Version-controlled idempotent schema migrations
+├── migrations/                  # Version-controlled idempotent schema migrations (9 pairs)
 │   ├── 000001_create_users.up.sql / .down.sql
 │   ├── 000002_create_categories_tags.up.sql / .down.sql
 │   ├── 000003_create_lobbies.up.sql / .down.sql
 │   ├── 000004_create_join_requests.up.sql / .down.sql
 │   ├── 000005_create_chats_and_dms.up.sql / .down.sql
 │   ├── 000006_create_reports_and_admin.up.sql / .down.sql
-│   ├── 000007_seed_data.up.sql / .down.sql  # 3 Real pre-seeded users
-│   └── 000008_create_verification_codes.up.sql / .down.sql # 6-digit OTP codes & payloads
+│   ├── 000007_seed_data.up.sql / .down.sql                 # 3 Real pre-seeded users
+│   ├── 000008_add_dm_participants.up.sql / .down.sql       # DM participants array & GIN index
+│   └── 000009_create_verification_codes.up.sql / .down.sql # 6-digit OTP codes & payloads
 │
 ├── repo/                        # Data Access Layer (PostgreSQL / sqlx)
 │   ├── user_repo.go             # User retrieval, creation, rating aggregation
@@ -216,18 +218,19 @@ FindMate_Backend/
 
 ## 🗄️ Database Schema & Migrations
 
-The database schema is divided into 7 idempotent, bidirectional SQL migration scripts executed on startup:
+The database schema is divided into 9 idempotent, bidirectional SQL migration scripts executed on startup:
 
 | Migration File                           | Primary Tables Created                                        | Description                                                                             |
 | :--------------------------------------- | :------------------------------------------------------------ | :-------------------------------------------------------------------------------------- |
 | `000001_create_users.up.sql`             | `users`, `user_ratings`                                       | User accounts, hashed passwords, reliability scores, and 1-5 star peer reviews.         |
-| `000002_create_categories_tags.up.sql`   | `categories`, `tags`                                          | Official taxonomy categories (`Gaming`, `Coding`, etc.) and indexed hashtags.           |
+| `000002_create_categories_tags.up.sql`   | `categories`, `tags`                                          | Official taxonomy categories (`Assignment`, `Lab Report`, `Study`, `Coding`, `Gaming`, `Sports`, `Fitness`) and indexed hashtags. |
 | `000003_create_lobbies.up.sql`           | `lobbies`                                                     | Micro-lobbies with capacity constraints ($2 \le \text{max} \le 10$), status, and tags.  |
 | `000004_create_join_requests.up.sql`     | `join_requests`                                               | Teammate applications containing structured pitch notes ([5, 300] characters).          |
 | `000005_create_chats_and_dms.up.sql`     | `chat_messages`, `dm_threads`, `dm_messages`, `notifications` | Squad chats, bilateral direct message threads, messages, and interactive notifications. |
 | `000006_create_reports_and_admin.up.sql` | `reports`, `audit_logs`, `announcements`                      | Incident reports, append-only administrative audit logs, and broadcast banners.         |
 | `000007_seed_data.up.sql`                | _Data Population_                                             | Seeds exactly 3 real user accounts with Bcrypt password `1234`.                         |
-| `000008_create_verification_codes.up.sql`| `verification_codes`                                          | 6-digit OTP verification codes with 15-min TTL, attempt limits, and payload storage.    |
+| `000008_add_dm_participants.up.sql`      | `dm_threads` (`participants`)                                 | Adds `participants TEXT[]` column and GIN index for strict multi-user DM isolation.     |
+| `000009_create_verification_codes.up.sql`| `verification_codes`                                          | 6-digit OTP verification codes with 15-min TTL, attempt limits, and payload storage.    |
 
 ### Pre-Seeded Real Production Accounts
 
@@ -257,7 +260,9 @@ All API endpoints are prefixed with `/api`. Responses adhere to a consistent JSO
 | `POST` | `/api/auth/resend-code`     |    None    | Resends active verification OTP with 60-second rate-limiting cooldown.               |
 | `POST` | `/api/auth/register`        |    None    | Direct user registration with Name, Handle, Email, Password, and Tags.                |
 | `POST` | `/api/auth/login`           |    None    | Authenticate with Handle/Email + Password. Returns User profile and signed JWT token. |
-| `GET`  | `/api/auth/me`              | Bearer JWT | Returns current authenticated user claims.                                            |
+| `GET`  | `/api/auth/oauth/config`    |    None    | Returns configured OAuth 2.0 client IDs and redirect URI for Google, Discord, Meta.   |
+| `POST` | `/api/auth/oauth/exchange`  |    None    | Exchanges OAuth 2.0 authorization code for user session/linking and signed JWT token. |
+| `POST` | `/api/auth/oauth/callback`  |    None    | Processes OAuth 2.0 callback payloads and returns signed JWT token.                   |
 
 ### 2. User Directory & Ratings (`/api/users`)
 
@@ -449,14 +454,14 @@ go test -v
 ### 4. Build and Launch Server
 
 ```bash
-# Build production binary
+# Build local executable binary (gitignored via root .gitignore)
 go build -o findmate-server main.go
 
 # Start server
 ./findmate-server
 ```
 
-Upon startup, the migration runner automatically executes all 7 migrations, seeds the 3 real users, and starts listening on:
+Upon startup, the migration runner automatically executes all 9 migrations, seeds the 3 real users, and starts listening on:
 
 ```text
 Successfully applied 0 database migration(s)

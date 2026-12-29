@@ -5,7 +5,7 @@
 **Supervisor / Instructor**: Al Imtiaz  
 **Authors**: Abu Nasim (0432320005101033 / 211014022) & Rimon Chandra Bhowmik (0432320005101001 / 211014035)  
 **Standard**: Gane & Sarson / Yourdon & DeMarco Structured Analysis Notation  
-**Associated .drawio Directory**: [`docs/Diagrams/DFD Diagram/`](file:///home/user/Nasim/vs/Findmate/docs/Diagrams/DFD%20Diagram/)
+**Associated .drawio Directory**: [`docs/Diagrams/DFD Diagram/`](./DFD%20Diagram/)
 
 ---
 

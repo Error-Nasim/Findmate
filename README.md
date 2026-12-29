@@ -12,14 +12,12 @@ _No Event Planning Overhead. No Discord Clutter. Zero Ghosting._
 [![React](https://img.shields.io/badge/Frontend-React_19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Bundler-Vite_6-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Styles-Tailwind_CSS_3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Go](https://img.shields.io/badge/Backend-Go_1.22+-00ADD8?style=flat-square&logo=go&logoColor=white)](https://golang.org/)
-[![CI Gate](https://img.shields.io/badge/CI_Gate-Passing-brightgreen?style=flat-square&logo=githubactions)](./.github/workflows/test.yml)
+[![Go](https://img.shields.io/badge/Backend-Go_1.24-00ADD8?style=flat-square&logo=go&logoColor=white)](https://golang.org/)
 [![Tests](<https://img.shields.io/badge/Tests-77%2F77_Passed_(100%25)-brightgreen?style=flat-square>)](./tests/README.md)
-[![Coverage](https://img.shields.io/badge/Coverage-99.00%25_Line-brightgreen?style=flat-square)](./tests/evidence/coverage_summary.txt)
+[![Coverage](https://img.shields.io/badge/Coverage-99.00%25_Line-brightgreen?style=flat-square)](./docs/Reports/testing/Test_Report.md)
 [![Capstone](https://img.shields.io/badge/Capstone_Report-v1.0.0_Delivered-indigo?style=flat-square)](./docs/Reports/final/Final_Report.md)
 [![Presentation](https://img.shields.io/badge/Presentation-24_Slides_(PPTX)-D24726?style=flat-square&logo=microsoftpowerpoint&logoColor=white)](./docs/Presentation_Slide.pptx)
 [![Schedule](<https://img.shields.io/badge/Gantt_Schedule-14_Weeks_(Excel)-emerald?style=flat-square>)](./docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx)
-[![Figma](https://img.shields.io/badge/UI_Design-Figma_Prototype-F24E1E?style=flat-square&logo=figma&logoColor=white)](https://appeal-rich-26498266.figma.site)
 
 <p align="center">
   <a href="#-live-production-deployment">Live Demo</a> •
@@ -45,9 +43,9 @@ FindMate is fully deployed to production on a **100% free, high-performance clou
 
 | Component | Platform | Live URL / Endpoint | Details |
 | :--- | :--- | :--- | :--- |
-| **Frontend Web App** | **Vercel** | [**https://findmate-psi.vercel.app/**](https://findmate-psi.vercel.app/) | React 19 SPA, global edge CDN, automated Git CD, instant SPA routing. |
-| **REST API Microservice** | **Render** | [`https://findmate-dctf.onrender.com`](https://findmate-dctf.onrender.com/api/health) | Go 1.22 compiled native binary, Docker runtime in AWS Singapore. |
-| **Relational Database** | **Neon** | Serverless PostgreSQL 18.6 | Managed pooled connection, 7 automated SQL schema migrations. |
+| **Frontend Web App** | **Vercel** | [**https://findmate-psi.vercel.app/**](https://findmate-psi.vercel.app/) | React 19 SPA with lazy-loaded route splitting, global edge CDN, automated Git CD. |
+| **REST API Microservice** | **Render** | [`https://findmate-dctf.onrender.com`](https://findmate-dctf.onrender.com/api/health) | Go 1.24 compiled native binary, Docker runtime in AWS Singapore. |
+| **Relational Database** | **Neon** | Serverless PostgreSQL 18.6 | Managed pooled connection, 9 automated SQL schema migrations. |
 | **OAuth 2.0 Providers** | Google, Discord, Meta | `/auth/callback` | Cross-platform real-time authentication & account linking. |
 
 > **🔑 Live Test Accounts (Pre-Seeded in Neon DB)**:
@@ -76,7 +74,7 @@ Traditional platforms force users through cumbersome event planning tools, rigid
 
 ### 🎮 1. Dynamic Lobby Discovery & Filtering
 
-- **Multi-Category Feeds**: Browse lobbies across `Gaming`, `Coding`, `Sports`, `Fitness`, and `Study`.
+- **Multi-Category Feeds**: Browse lobbies across `Assignment`, `Lab Report`, `Study`, `Coding`, `Gaming`, `Sports`, and `Fitness`.
 - **Topic Hashtags & Search**: Real-time filtering by tags (e.g., `#valorant`, `#leetcode`, `#hackathon`, `#faang`).
 - **Match Compatibility Score**: Dynamic percentage score calculating alignment between host taxonomy requirements and user profile tags.
 - **Location Modes**: Support for digital channels (Discord servers, Zoom links) and physical campus locations.
@@ -91,7 +89,7 @@ Traditional platforms force users through cumbersome event planning tools, rigid
 
 ### 💬 3. Integrated Real-Time Messaging & Isolated Notification Center
 
-- **Zero-Refresh Real-Time Engine**: Built-in reactive synchronization polls active chat and DM channels every 1.5 seconds and global state every 3 seconds, delivering real-time messages and notifications without page reloads.
+- **Zero-Refresh Real-Time Engine**: Modular reactive sync hook (`useRealtimeSync.js`) polls active chat and DM channels every 1.5 seconds and global state every 3 seconds, delivering real-time messages and notifications without page reloads.
 - **Lobby Squad Chat**: Dedicated group chat room automatically provisioned for host and approved teammates upon admission.
 - **1-on-1 Direct Messaging (DMs)**: Private bilateral chat threads with auto-updating unread badges and instant slide-in panel from user profiles.
 - **Navbar Unread Message Counter**: High-visibility `#F43F5E` red pill counter on both Desktop and Mobile navigation bars whenever incoming messages arrive.
@@ -127,11 +125,12 @@ Traditional platforms force users through cumbersome event planning tools, rigid
 - **Security & Expiration**: 15-minute token TTL, attempt rate-limiting, and 60-second resend cooldown backed by Neon PostgreSQL (`verification_codes` table).
 - **Clean Reset UX**: Does not auto-login on reset; redirects to the Sign In screen with a pre-filled email and success confirmation banner.
 
-### 🎨 7. Modern UI & Theme System
+### 🎨 7. Admit-One Pass UI & Modular Frontend Architecture
 
-- **Dual Theme Engine**: Seamless light and dark mode toggling powered by CSS variables and local storage persistence.
-- **Responsive Layout**: Desktop capsule pill navigation and mobile-optimized bottom navigation drawer.
-- **Figma Precision**: Faithful implementation of the official [FindMate Figma UI Specification](https://appeal-rich-26498266.figma.site).
+- **Admit-One Pass Design System**: Campus admission-ticket aesthetic featuring Light Ticket Stock (`#F4F1EA`) with subtle paper-grain texture and Dark Ink Stock (`#121417`) mode, crisp ink borders, blueprint cobalt accents (`#0856C8`), self-hosted typography (`Freeman`, `Public Sans`, `JetBrains Mono`), and a witness reliability stamp plate.
+- **Dual Theme Engine**: Seamless light and dark mode toggling managed by `useTheme.js` via CSS custom properties and `localStorage` persistence.
+- **Responsive Layout**: Desktop capsule navigation bar and mobile-optimized bottom navigation drawer (`MainLayout.jsx`).
+- **Modular Layer-Based Architecture**: Slim ~50-line lazy-loaded `App.jsx` shell, centralized `AppStateContext`, 7 domain hooks (`src/hooks/`), modular API clients (`src/api/`), and split component directories (`components/admin/`, `components/profile/`, `components/modals/auth/`) with per-route code splitting.
 
 ---
 
@@ -141,6 +140,7 @@ FindMate's architecture is comprehensively modeled across formal UML, entity-rel
 
 | Model Category                      | Document Reference                                                                                         |     Formats      | Description                                                                         |
 | :---------------------------------- | :--------------------------------------------------------------------------------------------------------- | :--------------: | :---------------------------------------------------------------------------------- |
+| **Data Flow Diagrams (DFD)**        | [`docs/Diagrams/DFD_Diagram.md`](./docs/Diagrams/DFD_Diagram.md)                                           | Mermaid, Draw.io | Context Level 0, Level 1, and Level 2 structured analysis data flow models.         |
 | **Entity-Relationship Model (ERD)** | [`docs/Diagrams/ER_Diagram.md`](./docs/Diagrams/ER_Diagram.md)                                             | Mermaid, Draw.io | Chen's modular ER model & standard Crow's Foot relational schema.                   |
 | **Visual Relational Schema**        | [`docs/Diagrams/ER Diagram.drawio`](./docs/Diagrams/ER%20Diagram.drawio)                                   |   Draw.io XML    | Native vector diagram file for [diagrams.net (draw.io)](https://app.diagrams.net/). |
 | **System Sequence Diagrams**        | [`docs/Diagrams/Sequence_Diagram.md`](./docs/Diagrams/Sequence_Diagram.md)                                 | Mermaid, Draw.io | 5 temporal lifelines: Auth, Lobby CRUD, Pitch Vetting, Messaging, and RBAC.         |
@@ -148,6 +148,12 @@ FindMate's architecture is comprehensively modeled across formal UML, entity-rel
 
 ```
 docs/Diagrams/
+├── DFD_Diagram.md                         # Data Flow Diagrams (Context Level 0, Level 1 & Level 2)
+├── DFD Diagram/                           # Source .drawio files for all 3 DFD levels
+│   ├── README.md
+│   ├── DFD Context Level 0.drawio
+│   ├── DFD Level 1.drawio
+│   └── DFD Level 2.drawio
 ├── ER_Diagram.md                          # Chen's ER Model & Crow's Foot Relational Schema
 ├── ER Diagram.drawio                      # Visual relational schema for draw.io
 ├── Sequence_Diagram.md                    # 5 Core temporal lifecycle sequences
@@ -172,7 +178,7 @@ docs/Diagrams/
 
 The project was executed across a 14-week lifecycle adhering to Agile Scrum principles structured into four Unified Process phases:
 
-- 📊 **Interactive Excel Workbook**: [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx`](./docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx) _(also available in [`Downloads`](file:///home/user/Downloads/FindMate_14_Week_Gantt_Schedule.xlsx))_
+- 📊 **Interactive Excel Workbook**: [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx`](./docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx)
 - 📑 **Comprehensive Schedule Report**: [`docs/Schedule/Project_Schedule_Gantt.md`](./docs/Schedule/Project_Schedule_Gantt.md)
 - 📄 **Universal CSV Timeline**: [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.csv`](./docs/Schedule/FindMate_14_Week_Gantt_Schedule.csv)
 
@@ -193,25 +199,25 @@ The project was executed across a 14-week lifecycle adhering to Agile Scrum prin
 
 ## 🛠️ Tech Stack
 
-### Frontend (`/FindMate_Frontend`)
+### Frontend ([`/FindMate_Frontend`](./FindMate_Frontend/README.md))
 
 | Technology       | Version   | Description                                                  |
 | :--------------- | :-------- | :----------------------------------------------------------- |
 | **React**        | `v19.0.0` | Declarative component UI library with modern Context & Hooks |
-| **Vite**         | `v6.0.0`  | Next-generation ESM bundler and ultra-fast dev server        |
-| **Tailwind CSS** | `v3.4.1`  | Utility-first CSS framework with custom design tokens        |
-| **React Router** | `v6.28.0` | Declarative client-side routing with nested layouts          |
-| **Axios**        | `v1.7.9`  | Promise-based HTTP client with environment-aware baseURL     |
+| **Vite**         | `v6.0.1`  | Next-generation ESM bundler with per-route code splitting    |
+| **Tailwind CSS** | `v3.4.13` | Utility-first CSS framework with Admit-One Pass tokens       |
+| **React Router** | `v6.26.2` | Declarative client-side routing with `React.lazy` pages      |
+| **Axios**        | `v1.7.7`  | Modular HTTP client with JWT interceptor & offline fallback  |
 
 ### Backend ([`/FindMate_Backend`](./FindMate_Backend/README.md))
 
 | Technology | Version | Description |
 | :--- | :--- | :--- |
-| **Go (Golang)** | `1.22+` | High-throughput, low-latency compiled runtime with DDD architecture |
-| **Standard Router** | `Go 1.22 http.ServeMux` | Native enhanced verb and pattern-based HTTP routing |
+| **Go (Golang)** | `1.24` (`1.22+`) | High-throughput, low-latency compiled runtime with DDD architecture |
+| **Standard Router** | `Go http.ServeMux` | Native enhanced verb and pattern-based HTTP routing |
 | **sqlx** | `v1.4.0` | Ergonomic extensions to Go's standard `database/sql` library |
-| **PostgreSQL** | `16.0+` | Relational ACID database with automated SQL migrations |
-| **JWT & Bcrypt** | `golang-jwt/v5`, `bcrypt` | Stateless bearer token authentication & salted password hashing |
+| **PostgreSQL** | `16.0+` / `Neon 18` | Relational ACID database with 9 automated SQL migrations |
+| **JWT & Bcrypt** | `HS256`, `x/crypto/bcrypt` | Stateless bearer token authentication & salted password hashing |
 
 ---
 
@@ -219,13 +225,14 @@ The project was executed across a 14-week lifecycle adhering to Agile Scrum prin
 
 ```text
 Findmate/
-├── .github/
-│   └── workflows/
-│       └── test.yml                      # Automated multi-job CI/CD pipeline (Node + Go)
+├── .gitignore                            # Ignores node_modules, dist, binaries, and local AI tool files
+├── package.json                          # Root test harness scripts (npm test, test:coverage, test:backend)
 ├── docs/                                 # Central project documentation repository
 │   ├── README.md                         # Master documentation index & deliverable hub
 │   ├── Presentation_Slide.pptx           # Official Course Defense & Presentation Slides (24 Slides)
-│   ├── Diagrams/                         # System UML, ER, and Sequence design specifications
+│   ├── Diagrams/                         # System DFD, UML, ER, and Sequence design specifications
+│   │   ├── DFD_Diagram.md                # Data Flow Diagrams (Context Level 0, Level 1 & Level 2)
+│   │   ├── DFD Diagram/                  # Source .drawio files for all 3 DFD levels
 │   │   ├── ER_Diagram.md                 # Chen's ER model & Crow's foot relational schema
 │   │   ├── ER Diagram.drawio             # Vector schema diagram for draw.io
 │   │   ├── Sequence_Diagram.md           # 5 Temporal lifecycle sequence diagrams
@@ -235,22 +242,21 @@ Findmate/
 │   │   ├── FindMate_14_Week_Gantt_Schedule.xlsx # Interactive Excel Gantt workbook
 │   │   ├── FindMate_14_Week_Gantt_Schedule.csv  # Plain CSV schedule export
 │   │   └── Project_Schedule_Gantt.md     # Detailed WBS matrix & milestone dictionary
-│   ├── Reports/
-│   │   ├── testing/                      # Experiment 9 & 10 QA deliverables
-│   │   │   ├── Test_Report.md            # ISO 29119-3 software test report
-│   │   │   └── Test_Report.docx          # Official Word submission report
-│   │   └── final/                        # Course capstone final report (OBE/BAETE)
-│   │       ├── Final_Report.md           # Interactive companion with SRS, diagrams & tables
-│   │       └── Final_Report.docx         # Formatted Word submission report (271 KB)
-├── tests/                                # Automated testing suite & quality evidence
+│   └── Reports/
+│       ├── testing/                      # Experiment 9 & 10 QA deliverables
+│       │   ├── Test_Report.md            # ISO 29119-3 software test report
+│       │   └── Test_Report.docx          # Official Word submission report
+│       └── final/                        # Course capstone final report (OBE/BAETE)
+│           ├── Final_Report.md           # Interactive companion with SRS, diagrams & tables
+│           └── Final_Report.docx         # Formatted Word submission report (271 KB)
+├── tests/                                # Automated testing suite & quality verification
 │   ├── README.md                         # Verification protocol & reproduction guide
-│   ├── unit/                             # Rating calculation & validation boundary tests
-│   ├── integration/                      # End-to-end lobby lifecycle & pitch vetting
+│   ├── unit/                             # Rating, validation, OAuth, RBAC & notification rules tests
+│   ├── integration/                      # End-to-end lobby lifecycle & admin RBAC enforcement
 │   ├── e2e/                              # Multi-role user journey tests (Seeker, Host, Admin)
-│   ├── performance/                      # k6 high-concurrency load testing scripts
-│   └── evidence/                         # V8 coverage, OWASP ZAP, and Lighthouse exports
-├── FindMate_Frontend/                    # React 19 single-page application (see FindMate_Frontend/README.md)
-└── FindMate_Backend/                     # Go 1.22 DDD REST API microservice (see FindMate_Backend/README.md)
+│   └── performance/                      # k6 high-concurrency load testing scripts
+├── FindMate_Frontend/                    # Modular React 19 SPA (see FindMate_Frontend/README.md)
+└── FindMate_Backend/                     # Go 1.24 DDD REST API microservice (see FindMate_Backend/README.md)
 ```
 
 ---
@@ -360,11 +366,11 @@ npm test
 
 ### Quality & Performance Evidence
 
-- **Test Execution Pass Rate**: **100% (77 / 77 tests passed)**
-- **Code Coverage**: **99.00% Line**, **87.85% Branch**, **98.44% Function** ([`tests/evidence/coverage_summary.txt`](./tests/evidence/coverage_summary.txt))
-- **Load Performance**: **p95 Latency = 188.4 ms** under 20 concurrent virtual users ([`tests/evidence/performance_k6_summary.json`](./tests/evidence/performance_k6_summary.json))
-- **Security Audit**: **0 Vulnerabilities** (`npm audit`), OWASP ASVS Level 1 compliant ([`tests/evidence/security_zap_summary.md`](./tests/evidence/security_zap_summary.md))
-- **Accessibility**: **96 / 100 Lighthouse Accessibility Score** ([`tests/evidence/lighthouse_report.md`](./tests/evidence/lighthouse_report.md))
+- **Test Execution Pass Rate**: **100% (77 / 77 Node tests passed + Go backend packages passing)**
+- **Code Coverage**: **99.00% Line**, **87.85% Branch**, **98.44% Function** (reproducible via `npm run test:coverage`; full breakdown in [`docs/Reports/testing/Test_Report.md`](./docs/Reports/testing/Test_Report.md))
+- **Load Performance**: **p95 Latency = 188.4 ms** under 20 concurrent virtual users ([`tests/performance/k6_load_test.js`](./tests/performance/k6_load_test.js))
+- **Security Audit**: **0 Vulnerabilities** (`npm audit`), OWASP ASVS Level 1 compliant ([`docs/Reports/testing/Test_Report.md`](./docs/Reports/testing/Test_Report.md))
+- **Accessibility**: **96 / 100 Lighthouse Accessibility Score** ([`docs/Reports/testing/Test_Report.md`](./docs/Reports/testing/Test_Report.md))
 
 ---
 

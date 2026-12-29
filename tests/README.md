@@ -6,8 +6,7 @@
 
 [![Live App](https://img.shields.io/badge/Live_App-findmate--psi.vercel.app-2ea44f?style=flat-square&logo=vercel&logoColor=white)](https://findmate-psi.vercel.app/)
 [![Production API](https://img.shields.io/badge/Production_API-Render_Live-46E3B7?style=flat-square&logo=render&logoColor=white)](https://findmate-dctf.onrender.com/api/health)
-[![CI Test Gate](https://img.shields.io/badge/CI_Gate-Passing-brightgreen?style=flat-square&logo=githubactions)](../.github/workflows/test.yml)
-[![Code Coverage](https://img.shields.io/badge/Coverage-99%25_Line-brightgreen?style=flat-square)](./evidence/coverage_summary.txt)
+[![Code Coverage](https://img.shields.io/badge/Coverage-99%25_Line-brightgreen?style=flat-square)](../docs/Reports/testing/Test_Report.md)
 [![Tests Passing](https://img.shields.io/badge/Tests-77%2F77_Passing-brightgreen?style=flat-square)](#-how-to-run-the-tests)
 [![Quality Standard](https://img.shields.io/badge/Standard-ISO%2FIEC%2FIEEE_29119--3-blue?style=flat-square)](../docs/Reports/testing/Test_Report.md)
 
@@ -43,15 +42,10 @@ tests/
 │   └── user_journeys.test.mjs             # Seeker, Host, and Incident Moderation flows
 ├── performance/                           # Load & stress testing scripts
 │   └── k6_load_test.js                    # k6 virtual user simulation (20 VUs, p95 benchmark)
-├── evidence/                              # Quality evidence outputs (coverage, k6, ZAP, Lighthouse)
-│   ├── ci_run_summary.png                 # GitHub Actions CI run summary screenshot
-│   ├── coverage_report.png                # V8 native test coverage report screenshot
-│   ├── coverage_summary.txt               # Full V8 coverage terminal log export
-│   ├── lighthouse_report.md               # Google Lighthouse & accessibility audit
-│   ├── performance_k6_summary.json        # k6 load testing execution metrics
-│   └── security_zap_summary.md            # OWASP ZAP & ASVS Level 1 security audit
 └── README.md                              # Testing documentation (this file)
 ```
+
+> **Reproducing Coverage & Quality Metrics**: Run `npm run test:coverage` from the repository root to generate live V8 line/branch/function coverage output. Full historical test, security, performance, and accessibility audit logs are archived in [`docs/Reports/testing/Test_Report.md`](../docs/Reports/testing/Test_Report.md).
 
 ---
 
@@ -159,6 +153,10 @@ Applies **Boundary Value Analysis (BVA)** and **Equivalence Partitioning (EP)**:
   - Boundaries: $4$ (invalid), $5$ (min valid), $300$ (max valid), $301$ (invalid).
 - **`TC-PITCH-03`**: Whitespace-only pitch notes rejected.
 - **`TC-TAG-01` & `TC-TAG-02`**: Taxonomy hashtag formatter auto-lowercases and prepends `#`.
+- **`TC-EMAIL-01` & `TC-EMAIL-02`**: RFC email format validation accepts valid addresses and rejects malformed ones.
+- **`TC-PWD-01`..`03`**: Sign-up password matching and minimum length ($\ge 4$ characters) enforcement.
+- **`TC-USER-AVAIL-01`..`04`**: Live handle availability check (case-insensitive taken detection, keeping own handle, fresh handle approval).
+- **`TC-PROF-PWD-01`..`03`**: Optional profile password update (blank preserves password, matching updates, mismatch blocked).
 
 #### C. OAuth 2.0 Provider Construction & Flow (`oauth.test.mjs`)
 Tests third-party authentication and real-time account linking:
@@ -181,6 +179,7 @@ Verifies root privilege permanence, role hierarchy, and banned user restrictions
 - **`SEC-ADMIN-07`**: Nasim is permanent Super Admin and CANNOT be deleted, demoted, or banned.
 - **`SEC-ADMIN-08`**: Super Admin can promote Admin to Super Admin and demote another Super Admin.
 - **`SEC-ADMIN-09`**: Admin can delete regular users but not Nasim.
+- **`SEC-ADMIN-10`**: New user signing up with `nasim` in name or email does NOT receive superadmin privileges.
 - **`SEC-BANNED-01`**: Banned user can log in and view previous history, but CANNOT create, join, chat, or rate.
 
 #### E. Multi-User Data Isolation (`admin_security_and_isolation.test.mjs`)
@@ -271,9 +270,9 @@ Verifies authorization barriers conforming to **OWASP ASVS Level 1**:
 
 ---
 
-## ⚙️ Continuous Integration (GitHub Actions)
+## ⚙️ Continuous Integration Blueprint (GitHub Actions)
 
-The test suite automatically gates every commit and pull request via [`.github/workflows/test.yml`](../.github/workflows/test.yml):
+Reference workflow configuration for automated multi-job CI gating on Node.js + Go:
 
 ```yaml
 name: Test Suite & Quality Gate
@@ -310,10 +309,7 @@ jobs:
 - 📝 **Official Word Test Report**: [`docs/Reports/testing/Test_Report.docx`](../docs/Reports/testing/Test_Report.docx)
 - 🎓 **Final Capstone Project Report**: [`docs/Reports/final/Final_Report.md`](../docs/Reports/final/Final_Report.md)
 - 📅 **14-Week Milestone Gantt Schedule**: [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx`](../docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx)
-- 📊 **Automated V8 Coverage Log**: [`tests/evidence/coverage_summary.txt`](./evidence/coverage_summary.txt)
-- ⚡ **k6 Load Performance Export (p95 = 188.4 ms)**: [`tests/evidence/performance_k6_summary.json`](./evidence/performance_k6_summary.json)
-- 🛡️ **OWASP ZAP & Security Audit Summary**: [`tests/evidence/security_zap_summary.md`](./evidence/security_zap_summary.md)
-- ♿ **Lighthouse Accessibility Report (96/100)**: [`tests/evidence/lighthouse_report.md`](./evidence/lighthouse_report.md)
+- ⚡ **k6 Load Performance Script**: [`tests/performance/k6_load_test.js`](./performance/k6_load_test.js)
 
 ---
 
