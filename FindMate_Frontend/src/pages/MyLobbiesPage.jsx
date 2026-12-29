@@ -3,28 +3,37 @@
 
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppState } from '../context/AppStateContext.jsx'
 import Avatar from '../components/ui/Avatar.jsx'
 import Button from '../components/ui/Button.jsx'
 import Tag from '../components/ui/Tag.jsx'
 import StatusBadge from '../components/ui/StatusBadge.jsx'
 import api from '../api/index.js'
 
-export default function MyLobbiesPage({
-  lobbies = [],
-  applicants = [],
-  acceptedLobbyIds = new Set(),
-  pendingLobbyIds = new Set(),
-  currentUser = null,
-  readGroupChatCounts = {},
-  onReviewApplicants,
-  onOpenChat,
-  onEditLobby,
-  onStatusChange,
-  onCompleteLobby,
-  onCreateLobby,
-  onCancelApplication,
-}) {
+export default function MyLobbiesPage(props = {}) {
   const navigate = useNavigate()
+  const appState = useAppState()
+  const lobbies = props.lobbies ?? appState.lobbiesList ?? []
+  const applicants = props.applicants ?? appState.applicantsList ?? []
+  const acceptedLobbyIds =
+    props.acceptedLobbyIds ?? appState.computedAcceptedLobbyIds ?? new Set()
+  const pendingLobbyIds =
+    props.pendingLobbyIds ?? appState.computedPendingLobbyIds ?? new Set()
+  const currentUser = props.currentUser ?? appState.currentUser ?? null
+  const readGroupChatCounts =
+    props.readGroupChatCounts ?? appState.readGroupChatCounts ?? {}
+  const onReviewApplicants =
+    props.onReviewApplicants ?? appState.openReviewApplicants
+  const onOpenChat = props.onOpenChat ?? appState.openGroupChat
+  const onEditLobby =
+    props.onEditLobby ?? ((l) => appState.setEditingLobby(l))
+  const onStatusChange = props.onStatusChange ?? appState.handleStatusChange
+  const onCompleteLobby =
+    props.onCompleteLobby ?? appState.handleCompleteLobby
+  const onCreateLobby =
+    props.onCreateLobby ?? (() => appState.setShowCreateLobby(true))
+  const onCancelApplication =
+    props.onCancelApplication ?? appState.handleCancelApplication
   const [activeTab, setActiveTab] = useState('created') // 'created' | 'joined' | 'pending'
   const [dismissedIds, setDismissedIds] = useState(new Set())
 
@@ -104,7 +113,7 @@ export default function MyLobbiesPage({
   const tabs = [
     { id: 'created', label: 'Created Lobbies', badge: incomingReviewCount, badgeColor: '#D97706', badgeBg: 'rgba(245,158,11,0.15)' },
     { id: 'joined', label: 'Joined Teams', badge: joinedLobbies.length, badgeColor: '#059669', badgeBg: 'rgba(16,185,129,0.15)' },
-    { id: 'pending', label: 'Pending Requests', badge: outgoingPendingCount, badgeColor: '#6366F1', badgeBg: 'var(--primary-light)' },
+    { id: 'pending', label: 'Pending Requests', badge: outgoingPendingCount, badgeColor: '#0856C8', badgeBg: 'var(--primary-light)' },
   ]
 
   return (
@@ -136,7 +145,7 @@ export default function MyLobbiesPage({
               padding: '12px 20px',
               background: 'none',
               border: 'none',
-              borderBottom: `2px solid ${activeTab === tab.id ? '#6366F1' : 'transparent'}`,
+              borderBottom: `2px solid ${activeTab === tab.id ? '#0856C8' : 'transparent'}`,
               color: activeTab === tab.id ? 'var(--primary-text)' : 'var(--text-muted)',
               fontSize: 14,
               fontWeight: activeTab === tab.id ? 800 : 500,
@@ -605,7 +614,7 @@ export default function MyLobbiesPage({
             style={{
               background: 'none',
               border: 'none',
-              color: '#6366F1',
+              color: '#0856C8',
               fontWeight: 700,
               cursor: 'pointer',
               textDecoration: 'underline',

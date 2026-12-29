@@ -1,10 +1,15 @@
-// AuthModal — Sign In / Sign Up modal with Email Verification & Password Reset
-// Features authentic Google (4-color), Discord, Facebook OAuth, 6-digit OTP verification & password reset
+// AuthModal — Sign In / Sign Up modal shell with Email Verification & Password Reset
+// Composes modular auth forms in ./auth/
 
 import { useState, useEffect } from "react";
-import Button from "../ui/Button.jsx";
-import { GoogleIcon, DiscordIcon, FacebookIcon } from "../ui/Icons.jsx";
 import { api } from "../../api/index.js";
+import SignInForm from "./auth/SignInForm.jsx";
+import SignUpForm from "./auth/SignUpForm.jsx";
+import VerifyOtpForm from "./auth/VerifyOtpForm.jsx";
+import {
+  ForgotPasswordForm,
+  ResetPasswordForm,
+} from "./auth/PasswordResetForms.jsx";
 
 export default function AuthModal({
   onClose,
@@ -34,7 +39,6 @@ export default function AuthModal({
     confirmPassword: "",
   });
 
-  // Verification & Password Reset states
   const [verificationCode, setVerificationCode] = useState("");
   const [resetEmail, setResetEmail] = useState("");
   const [resetCode, setResetCode] = useState("");
@@ -46,12 +50,7 @@ export default function AuthModal({
   const [infoMsg, setInfoMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(null);
-  const [oauthPrompt, setOauthPrompt] = useState(null);
-  const [manualClientId, setManualClientId] = useState("");
 
-  const interestOptions = ["#gaming", "#coding", "#sports", "#study", "#fitness", "#music"];
-
-  // Countdown timer for resending verification code
   useEffect(() => {
     if (resendCooldown <= 0) return;
     const timer = setInterval(() => {
@@ -60,15 +59,19 @@ export default function AuthModal({
     return () => clearInterval(timer);
   }, [resendCooldown]);
 
+  const clearMessages = () => {
+    setErrorMsg("");
+    setInfoMsg("");
+  };
+
   const toggleInterest = (tag) => {
     setSelectedInterests((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
     );
   };
 
   const handleInitiateOAuth = async (provider, overrideClientId = "") => {
-    setErrorMsg("");
-    setInfoMsg("");
+    clearMessages();
     setOauthLoading(provider);
 
     try {
@@ -87,23 +90,30 @@ export default function AuthModal({
             redirectUri = config.redirectUri;
           }
         } catch (confErr) {
-          console.warn("[AuthModal] Failed to fetch backend OAuth config:", confErr.message);
+          console.warn(
+            "[AuthModal] Failed to fetch backend OAuth config:",
+            confErr.message
+          );
         }
 
         if (!clientId) {
-          if (provider === "google") clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
-          else if (provider === "discord") clientId = import.meta.env.VITE_DISCORD_CLIENT_ID || "";
-          else if (provider === "facebook") clientId = import.meta.env.VITE_FACEBOOK_APP_ID || "";
+          if (provider === "google")
+            clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
+          else if (provider === "discord")
+            clientId = import.meta.env.VITE_DISCORD_CLIENT_ID || "";
+          else if (provider === "facebook")
+            clientId = import.meta.env.VITE_FACEBOOK_APP_ID || "";
         }
       }
 
       if (!clientId) {
-        setOauthPrompt({ provider, redirectUri });
+        setErrorMsg(
+          `${provider.toUpperCase()} OAuth client ID is not configured in environment.`
+        );
         setOauthLoading(null);
         return;
       }
 
-      // Generate secure state with provider tag and random string
       const state = `${provider}_${Math.random().toString(36).substring(2, 12)}_${Date.now()}`;
       sessionStorage.setItem("findmate_oauth_state", state);
       sessionStorage.setItem("findmate_oauth_provider", provider);
@@ -119,27 +129,26 @@ export default function AuthModal({
 
       window.location.href = authUrl;
     } catch (err) {
-      setErrorMsg(err.message || `Failed to initiate ${provider} authentication`);
+      setErrorMsg(
+        err.message || `Failed to initiate ${provider} authentication`
+      );
       setOauthLoading(null);
     }
   };
 
   const handleSignIn = async (e) => {
     if (e) e.preventDefault();
-    setErrorMsg("");
-    setInfoMsg("");
+    clearMessages();
     setLoading(true);
 
     try {
       const query = formData.email || formData.username;
       if (!query) {
         setErrorMsg("Please enter your email or handle.");
-        setLoading(false);
         return;
       }
       if (!formData.password) {
         setErrorMsg("Please enter your password.");
-        setLoading(false);
         return;
       }
 
@@ -150,7 +159,9 @@ export default function AuthModal({
 
       onSuccess(res.user, res.token);
     } catch (err) {
-      setErrorMsg(err.message || "Sign in failed. Please check your credentials.");
+      setErrorMsg(
+        err.message || "Sign in failed. Please check your credentials."
+      );
     } finally {
       setLoading(false);
     }
@@ -158,8 +169,7 @@ export default function AuthModal({
 
   const handleSignUpRequest = async (e) => {
     if (e) e.preventDefault();
-    setErrorMsg("");
-    setInfoMsg("");
+    clearMessages();
     setLoading(true);
 
     try {
@@ -169,44 +179,32 @@ export default function AuthModal({
 
       if (!cleanName || !cleanUsername) {
         setErrorMsg("Name and username are required.");
-        setLoading(false);
         return;
       }
-
       if (cleanUsername.length < 3) {
         setErrorMsg("Username must be at least 3 characters long.");
-        setLoading(false);
         return;
       }
-
       if (!cleanEmail) {
         setErrorMsg("Email address is required.");
-        setLoading(false);
         return;
       }
 
       const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
       if (!emailRegex.test(cleanEmail)) {
         setErrorMsg("Please enter a valid email address (e.g. name@domain.com).");
-        setLoading(false);
         return;
       }
-
       if (!formData.password) {
         setErrorMsg("Password is required.");
-        setLoading(false);
         return;
       }
-
       if (formData.password.length < 4) {
         setErrorMsg("Password must be at least 4 characters long.");
-        setLoading(false);
         return;
       }
-
       if (formData.password !== formData.confirmPassword) {
         setErrorMsg("Passwords do not match. Please verify your password.");
-        setLoading(false);
         return;
       }
 
@@ -216,13 +214,19 @@ export default function AuthModal({
         email: cleanEmail,
         password: formData.password,
         confirmPassword: formData.confirmPassword,
-        tags: selectedInterests.length > 0 ? selectedInterests : ["#gaming", "#coding"],
+        tags:
+          selectedInterests.length > 0
+            ? selectedInterests
+            : ["#gaming", "#coding"],
       });
 
       changeView("verify-signup");
       setVerificationCode("");
       setResendCooldown(60);
-      setInfoMsg(res?.message || `We sent a 6-digit verification code to ${cleanEmail}. Check your inbox or spam folder.`);
+      setInfoMsg(
+        res?.message ||
+          `We sent a 6-digit verification code to ${cleanEmail}. Check your inbox or spam folder.`
+      );
     } catch (err) {
       setErrorMsg(err.message || "Failed to initiate registration.");
     } finally {
@@ -232,8 +236,7 @@ export default function AuthModal({
 
   const handleVerifySignup = async (e) => {
     if (e) e.preventDefault();
-    setErrorMsg("");
-    setInfoMsg("");
+    clearMessages();
 
     const code = verificationCode.trim();
     if (!code || code.length !== 6) {
@@ -254,8 +257,7 @@ export default function AuthModal({
 
   const handleForgotPassword = async (e) => {
     if (e) e.preventDefault();
-    setErrorMsg("");
-    setInfoMsg("");
+    clearMessages();
 
     const targetEmail = (resetEmail || formData.email).trim();
     if (!targetEmail) {
@@ -270,9 +272,14 @@ export default function AuthModal({
       changeView("reset-password");
       setResetCode("");
       setResendCooldown(60);
-      setInfoMsg(res?.message || `We sent a 6-digit password reset code to ${targetEmail}. Check your inbox or spam folder.`);
+      setInfoMsg(
+        res?.message ||
+          `We sent a 6-digit password reset code to ${targetEmail}. Check your inbox or spam folder.`
+      );
     } catch (err) {
-      setErrorMsg(err.message || "Could not send reset code. Please check your email address.");
+      setErrorMsg(
+        err.message || "Could not send reset code. Please check your email address."
+      );
     } finally {
       setLoading(false);
     }
@@ -280,8 +287,7 @@ export default function AuthModal({
 
   const handleResetPassword = async (e) => {
     if (e) e.preventDefault();
-    setErrorMsg("");
-    setInfoMsg("");
+    clearMessages();
 
     const targetEmail = (resetEmail || formData.email).trim();
     if (!targetEmail) {
@@ -294,12 +300,10 @@ export default function AuthModal({
       setErrorMsg("Please enter the 6-digit reset code.");
       return;
     }
-
     if (!resetNewPassword || resetNewPassword.length < 4) {
       setErrorMsg("New password must be at least 4 characters long.");
       return;
     }
-
     if (resetNewPassword !== resetConfirmPassword) {
       setErrorMsg("Passwords do not match. Please re-enter identical passwords.");
       return;
@@ -314,15 +318,18 @@ export default function AuthModal({
         confirmPassword: resetConfirmPassword,
       });
 
-      // Switch back to Sign In view with success message
       changeView("signin");
       setFormData((prev) => ({ ...prev, email: targetEmail, password: "" }));
       setResetCode("");
       setResetNewPassword("");
       setResetConfirmPassword("");
-      setInfoMsg("Password has been reset successfully! Please sign in with your new password.");
+      setInfoMsg(
+        "Password has been reset successfully! Please sign in with your new password."
+      );
     } catch (err) {
-      setErrorMsg(err.message || "Failed to reset password. Please check the code.");
+      setErrorMsg(
+        err.message || "Failed to reset password. Please check the code."
+      );
     } finally {
       setLoading(false);
     }
@@ -330,10 +337,11 @@ export default function AuthModal({
 
   const handleResendCode = async (type = "signup") => {
     if (resendCooldown > 0) return;
-    setErrorMsg("");
-    setInfoMsg("");
+    clearMessages();
 
-    const targetEmail = (type === "signup" ? formData.email : resetEmail).trim();
+    const targetEmail = (
+      type === "signup" ? formData.email : resetEmail
+    ).trim();
     if (!targetEmail) {
       setErrorMsg("Missing recipient email address.");
       return;
@@ -342,7 +350,9 @@ export default function AuthModal({
     try {
       await api.resendVerificationCode(targetEmail, type);
       setResendCooldown(60);
-      setInfoMsg(`A fresh 6-digit code was sent to ${targetEmail}. Check your inbox or spam folder.`);
+      setInfoMsg(
+        `A fresh 6-digit code was sent to ${targetEmail}. Check your inbox or spam folder.`
+      );
     } catch (err) {
       setErrorMsg(err.message || "Failed to resend code.");
     }
@@ -369,18 +379,27 @@ export default function AuthModal({
         style={{
           width: "100%",
           maxWidth: 460,
-          background: "var(--bg-card)",
-          borderRadius: 20,
-          border: "1px solid var(--border-subtle)",
-          boxShadow: "0 24px 60px rgba(0,0,0,0.25), 0 0 40px rgba(99,102,241,0.15)",
+          background: "var(--bg-canvas)",
+          backgroundImage: "var(--paper-texture)",
+          backgroundSize: "224px 224px",
+          borderRadius: 8,
+          border: "1.5px solid var(--border-ink)",
+          boxShadow: "0 24px 60px rgba(0,0,0,0.28)",
           overflow: "hidden",
         }}
       >
-        <div style={{ padding: "26px 30px", maxHeight: "90vh", overflowY: "auto" }}>
+        <div
+          style={{
+            padding: "26px 30px",
+            maxHeight: "90vh",
+            overflowY: "auto",
+          }}
+        >
           {/* Close button */}
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <button
               onClick={onClose}
+              aria-label="Close modal"
               style={{
                 background: "none",
                 border: "none",
@@ -404,47 +423,85 @@ export default function AuthModal({
                 justifyContent: "center",
                 width: 48,
                 height: 48,
-                borderRadius: 14,
-                background: "linear-gradient(135deg, #6366F1, #8B5CF6)",
+                borderRadius: 8,
+                background: "var(--primary)",
+                color: "#FFFFFF",
+                border: "1.5px solid var(--border-ink)",
                 marginBottom: 12,
-                boxShadow: "0 8px 20px rgba(99,102,241,0.3)",
               }}
             >
-              <span style={{ fontSize: 24 }}>
-                {view === "verify-signup" ? "✉️" : view === "forgot-password" || view === "reset-password" ? "🔑" : "⚡"}
-              </span>
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 28 28"
+                fill="none"
+                aria-hidden="true"
+              >
+                <g transform="rotate(-38 14 14)">
+                  <path
+                    d="M4 8.5C4 7.67 4.67 7 5.5 7H22.5C23.33 7 24 7.67 24 8.5V11.4C22.65 11.64 21.65 12.71 21.65 14C21.65 15.29 22.65 16.36 24 16.6V19.5C24 20.33 23.33 21 22.5 21H5.5C4.67 21 4 20.33 4 19.5V16.6C5.35 16.36 6.35 15.29 6.35 14C6.35 12.71 5.35 11.64 4 11.4V8.5Z"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                  <line
+                    x1="15.5"
+                    y1="8.5"
+                    x2="15.5"
+                    y2="19.5"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeDasharray="2 2"
+                  />
+                </g>
+              </svg>
             </div>
-            <h2 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 6px 0", color: "var(--text-primary)" }}>
+            <h2
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: 28,
+                fontWeight: 400,
+                letterSpacing: "0.01em",
+                textTransform: "uppercase",
+                margin: "0 0 6px 0",
+                color: "var(--text-primary)",
+              }}
+            >
               {view === "signin"
-                ? "Welcome back"
+                ? "Welcome Back"
                 : view === "signup"
-                ? "Join FindMate"
-                : view === "verify-signup"
-                ? "Verify Your Email"
-                : view === "forgot-password"
-                ? "Reset Your Password"
-                : "Enter Reset Code"}
+                  ? "Join FindMate"
+                  : view === "verify-signup"
+                    ? "Verify Your Email"
+                    : view === "forgot-password"
+                      ? "Reset Your Password"
+                      : "Enter Reset Code"}
             </h2>
-            <p style={{ fontSize: 13, color: "var(--text-muted)", margin: 0 }}>
+            <p
+              style={{
+                fontSize: 13.5,
+                color: "var(--text-secondary)",
+                margin: 0,
+              }}
+            >
               {view === "signin"
-                ? "Sign in to access your squad lobbies & chats"
+                ? "Sign in to access your campus lobbies & squad chats"
                 : view === "signup"
-                ? "Find reliable teammates for gaming, coding, and sports"
-                : view === "verify-signup"
-                ? `Enter the 6-digit code sent to ${formData.email || "your email"}`
-                : view === "forgot-password"
-                ? "Enter your email to receive a password recovery code"
-                : `Enter the 6-digit code sent to ${resetEmail || "your email"}`}
+                  ? "Find vetted teammates for coursework, coding, gaming, and sports"
+                  : view === "verify-signup"
+                    ? `Enter the 6-digit code sent to ${formData.email || "your email"}`
+                    : view === "forgot-password"
+                      ? "Enter your email to receive a password recovery code"
+                      : `Enter the 6-digit code sent to ${resetEmail || "your email"}`}
             </p>
           </div>
 
-          {/* Info Banner */}
           {infoMsg && (
             <div
               style={{
-                background: "rgba(99, 102, 241, 0.15)",
-                border: "1px solid rgba(99, 102, 241, 0.4)",
-                borderRadius: 10,
+                background: "var(--primary-light)",
+                border: "1px solid var(--primary-border)",
+                borderRadius: 7,
                 color: "var(--primary-text)",
                 padding: "10px 14px",
                 fontSize: 13,
@@ -457,7 +514,6 @@ export default function AuthModal({
             </div>
           )}
 
-          {/* Error Banner */}
           {errorMsg && (
             <div
               style={{
@@ -476,682 +532,88 @@ export default function AuthModal({
             </div>
           )}
 
-          {/* ════ VIEW 1: SIGN IN ════ */}
           {view === "signin" && (
-            <>
-              {/* Social OAuth Buttons */}
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
-                <button
-                  type="button"
-                  onClick={() => handleInitiateOAuth("google")}
-                  disabled={Boolean(oauthLoading)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 12,
-                    width: "100%",
-                    padding: "11px 16px",
-                    borderRadius: 12,
-                    background: "#ffffff",
-                    color: "#1f2937",
-                    border: "1px solid #d1d5db",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    cursor: oauthLoading ? "not-allowed" : "pointer",
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-                  }}
-                >
-                  <GoogleIcon size={18} />
-                  <span>{oauthLoading === "google" ? "Connecting to Google..." : "Continue with Google"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleInitiateOAuth("discord")}
-                  disabled={Boolean(oauthLoading)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 12,
-                    width: "100%",
-                    padding: "11px 16px",
-                    borderRadius: 12,
-                    background: "#5865F2",
-                    color: "#ffffff",
-                    border: "1px solid rgba(255,255,255,0.15)",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    cursor: oauthLoading ? "not-allowed" : "pointer",
-                  }}
-                >
-                  <DiscordIcon size={18} />
-                  <span>{oauthLoading === "discord" ? "Connecting to Discord..." : "Continue with Discord"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleInitiateOAuth("facebook")}
-                  disabled={Boolean(oauthLoading)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 12,
-                    width: "100%",
-                    padding: "11px 16px",
-                    borderRadius: 12,
-                    background: "#1877F2",
-                    color: "#ffffff",
-                    border: "1px solid rgba(255,255,255,0.15)",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    cursor: oauthLoading ? "not-allowed" : "pointer",
-                  }}
-                >
-                  <FacebookIcon size={18} />
-                  <span>{oauthLoading === "facebook" ? "Connecting to Facebook..." : "Continue with Facebook"}</span>
-                </button>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  margin: "16px 0 18px 0",
-                  color: "var(--text-muted)",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                }}
-              >
-                <div style={{ flex: 1, height: 1, background: "var(--border-subtle)" }} />
-                <span style={{ padding: "0 10px" }}>or continue with email</span>
-                <div style={{ flex: 1, height: 1, background: "var(--border-subtle)" }} />
-              </div>
-
-              <form onSubmit={handleSignIn} style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 18 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                  <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Email or Username</label>
-                  <input
-                    type="text"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="Error-nasim or nasim@findmate.local"
-                    required
-                    style={{
-                      padding: "10px 14px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                      borderRadius: 10,
-                      color: "var(--text-primary)",
-                      fontSize: 14,
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                  <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Password</label>
-                  <input
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    placeholder="Enter password"
-                    required
-                    style={{
-                      padding: "10px 14px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                      borderRadius: 10,
-                      color: "var(--text-primary)",
-                      fontSize: 14,
-                    }}
-                  />
-                  <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 4 }}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setResetEmail(formData.email || "");
-                        changeView("forgot-password");
-                        setErrorMsg("");
-                        setInfoMsg("");
-                      }}
-                      style={{
-                        background: "none",
-                        border: "none",
-                        color: "var(--primary-text)",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                        padding: 0,
-                      }}
-                    >
-                      Forgot password?
-                    </button>
-                  </div>
-                </div>
-
-                <div style={{ marginTop: 8 }}>
-                  <Button v="primary" full type="submit" disabled={loading}>
-                    {loading ? "Signing in..." : "Sign In →"}
-                  </Button>
-                </div>
-              </form>
-
-              <div style={{ textAlign: "center", fontSize: 13, color: "var(--text-muted)" }}>
-                Don't have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    changeView("signup");
-                    setErrorMsg("");
-                    setInfoMsg("");
-                  }}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "var(--primary-text)",
-                    cursor: "pointer",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    padding: 0,
-                  }}
-                >
-                  Sign Up
-                </button>
-              </div>
-            </>
+            <SignInForm
+              formData={formData}
+              setFormData={setFormData}
+              loading={loading}
+              oauthLoading={oauthLoading}
+              onInitiateOAuth={handleInitiateOAuth}
+              onSignIn={handleSignIn}
+              onForgotPasswordClick={() => {
+                setResetEmail(formData.email || "");
+                changeView("forgot-password");
+                clearMessages();
+              }}
+              onSwitchToSignUp={() => {
+                changeView("signup");
+                clearMessages();
+              }}
+            />
           )}
 
-          {/* ════ VIEW 2: SIGN UP ════ */}
           {view === "signup" && (
-            <>
-              {/* Social OAuth Buttons */}
-              <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 16 }}>
-                <button
-                  type="button"
-                  onClick={() => handleInitiateOAuth("google")}
-                  disabled={Boolean(oauthLoading)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 12,
-                    width: "100%",
-                    padding: "11px 16px",
-                    borderRadius: 12,
-                    background: "#ffffff",
-                    color: "#1f2937",
-                    border: "1px solid #d1d5db",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    cursor: oauthLoading ? "not-allowed" : "pointer",
-                  }}
-                >
-                  <GoogleIcon size={18} />
-                  <span>{oauthLoading === "google" ? "Connecting to Google..." : "Continue with Google"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleInitiateOAuth("discord")}
-                  disabled={Boolean(oauthLoading)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 12,
-                    width: "100%",
-                    padding: "11px 16px",
-                    borderRadius: 12,
-                    background: "#5865F2",
-                    color: "#ffffff",
-                    border: "1px solid rgba(255,255,255,0.15)",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    cursor: oauthLoading ? "not-allowed" : "pointer",
-                  }}
-                >
-                  <DiscordIcon size={18} />
-                  <span>{oauthLoading === "discord" ? "Connecting to Discord..." : "Continue with Discord"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleInitiateOAuth("facebook")}
-                  disabled={Boolean(oauthLoading)}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 12,
-                    width: "100%",
-                    padding: "11px 16px",
-                    borderRadius: 12,
-                    background: "#1877F2",
-                    color: "#ffffff",
-                    border: "1px solid rgba(255,255,255,0.15)",
-                    fontSize: 14,
-                    fontWeight: 600,
-                    cursor: oauthLoading ? "not-allowed" : "pointer",
-                  }}
-                >
-                  <FacebookIcon size={18} />
-                  <span>{oauthLoading === "facebook" ? "Connecting to Facebook..." : "Continue with Facebook"}</span>
-                </button>
-              </div>
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  margin: "16px 0 18px 0",
-                  color: "var(--text-muted)",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                }}
-              >
-                <div style={{ flex: 1, height: 1, background: "var(--border-subtle)" }} />
-                <span style={{ padding: "0 10px" }}>or sign up with email</span>
-                <div style={{ flex: 1, height: 1, background: "var(--border-subtle)" }} />
-              </div>
-
-              <form onSubmit={handleSignUpRequest} style={{ display: "flex", flexDirection: "column", gap: 14, marginBottom: 18 }}>
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                  <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Display Name</label>
-                  <input
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. Abu Nasim"
-                    required
-                    style={{
-                      padding: "10px 14px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                      borderRadius: 10,
-                      color: "var(--text-primary)",
-                      fontSize: 14,
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                  <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Username / Handle</label>
-                  <input
-                    value={formData.username}
-                    onChange={(e) => setFormData({ ...formData, username: e.target.value })}
-                    placeholder="e.g. Error-nasim"
-                    required
-                    style={{
-                      padding: "10px 14px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                      borderRadius: 10,
-                      color: "var(--text-primary)",
-                      fontSize: 14,
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                  <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Email Address</label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="you@example.com"
-                    required
-                    style={{
-                      padding: "10px 14px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                      borderRadius: 10,
-                      color: "var(--text-primary)",
-                      fontSize: 14,
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                  <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Password</label>
-                  <input
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                    placeholder="Create a password (min 4 chars)"
-                    required
-                    style={{
-                      padding: "10px 14px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                      borderRadius: 10,
-                      color: "var(--text-primary)",
-                      fontSize: 14,
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                  <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Confirm Password</label>
-                  <input
-                    type="password"
-                    value={formData.confirmPassword}
-                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                    placeholder="Re-enter password"
-                    required
-                    style={{
-                      padding: "10px 14px",
-                      background: "var(--bg-input)",
-                      border: "1px solid var(--border-subtle)",
-                      borderRadius: 10,
-                      color: "var(--text-primary)",
-                      fontSize: 14,
-                    }}
-                  />
-                </div>
-
-                {/* Interest tags */}
-                <div style={{ marginTop: 4 }}>
-                  <div style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600, marginBottom: 8 }}>
-                    Pick your interests
-                  </div>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                    {interestOptions.map((tag) => {
-                      const isSelected = selectedInterests.includes(tag);
-                      return (
-                        <button
-                          key={tag}
-                          type="button"
-                          onClick={() => toggleInterest(tag)}
-                          style={{
-                            padding: "5px 12px",
-                            borderRadius: 20,
-                            background: isSelected ? "var(--primary-light)" : "var(--bg-surface-alt)",
-                            border: `1px solid ${isSelected ? "var(--primary-border)" : "var(--border-subtle)"}`,
-                            color: isSelected ? "var(--primary-text)" : "var(--text-muted)",
-                            fontSize: 12,
-                            fontWeight: 600,
-                            cursor: "pointer",
-                          }}
-                        >
-                          {tag}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div style={{ marginTop: 12 }}>
-                  <Button v="primary" full type="submit" disabled={loading}>
-                    {loading ? "Sending verification code..." : "Continue with Email Verification →"}
-                  </Button>
-                </div>
-              </form>
-
-              <div style={{ textAlign: "center", fontSize: 13, color: "var(--text-muted)" }}>
-                Already have an account?{" "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    changeView("signin");
-                    setErrorMsg("");
-                    setInfoMsg("");
-                  }}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "var(--primary-text)",
-                    cursor: "pointer",
-                    fontWeight: 700,
-                    fontSize: 13,
-                    padding: 0,
-                  }}
-                >
-                  Sign In
-                </button>
-              </div>
-            </>
+            <SignUpForm
+              formData={formData}
+              setFormData={setFormData}
+              selectedInterests={selectedInterests}
+              onToggleInterest={toggleInterest}
+              loading={loading}
+              oauthLoading={oauthLoading}
+              onInitiateOAuth={handleInitiateOAuth}
+              onSignUpRequest={handleSignUpRequest}
+              onSwitchToSignIn={() => {
+                changeView("signin");
+                clearMessages();
+              }}
+            />
           )}
 
-          {/* ════ VIEW 3: VERIFY SIGNUP CODE ════ */}
           {view === "verify-signup" && (
-            <form onSubmit={handleVerifySignup} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 8, textAlign: "center" }}>
-                <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>
-                  Enter 6-Digit Verification Code
-                </label>
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={verificationCode}
-                  onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, ""))}
-                  placeholder="123456"
-                  autoFocus
-                  required
-                  style={{
-                    fontSize: 28,
-                    letterSpacing: "10px",
-                    textAlign: "center",
-                    fontFamily: "monospace",
-                    fontWeight: 800,
-                    padding: "14px 16px",
-                    background: "var(--bg-input)",
-                    border: "2px solid var(--primary-border)",
-                    borderRadius: 12,
-                    color: "var(--primary-text)",
-                  }}
-                />
-              </div>
-
-              <div style={{ marginTop: 8 }}>
-                <Button v="primary" full type="submit" disabled={loading || verificationCode.length !== 6}>
-                  {loading ? "Verifying..." : "Verify & Complete Account →"}
-                </Button>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginTop: 4 }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    changeView("signup");
-                    setErrorMsg("");
-                    setInfoMsg("");
-                  }}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "var(--text-muted)",
-                    cursor: "pointer",
-                    padding: 0,
-                  }}
-                >
-                  ← Edit details
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleResendCode("signup")}
-                  disabled={resendCooldown > 0}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: resendCooldown > 0 ? "var(--text-faint)" : "var(--primary-text)",
-                    fontWeight: 700,
-                    cursor: resendCooldown > 0 ? "default" : "pointer",
-                    padding: 0,
-                  }}
-                >
-                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend Code"}
-                </button>
-              </div>
-            </form>
+            <VerifyOtpForm
+              verificationCode={verificationCode}
+              setVerificationCode={setVerificationCode}
+              loading={loading}
+              resendCooldown={resendCooldown}
+              onVerify={handleVerifySignup}
+              onResend={() => handleResendCode("signup")}
+              onBackToSignUp={() => {
+                changeView("signup");
+                clearMessages();
+              }}
+            />
           )}
 
-          {/* ════ VIEW 4: FORGOT PASSWORD ════ */}
           {view === "forgot-password" && (
-            <form onSubmit={handleForgotPassword} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Your Account Email</label>
-                <input
-                  type="email"
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  autoFocus
-                  required
-                  style={{
-                    padding: "11px 14px",
-                    background: "var(--bg-input)",
-                    border: "1px solid var(--border-subtle)",
-                    borderRadius: 10,
-                    color: "var(--text-primary)",
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-
-              <div style={{ marginTop: 6 }}>
-                <Button v="primary" full type="submit" disabled={loading}>
-                  {loading ? "Sending reset code..." : "Send Verification Code →"}
-                </Button>
-              </div>
-
-              <div style={{ textAlign: "center", fontSize: 13 }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    changeView("signin");
-                    setErrorMsg("");
-                    setInfoMsg("");
-                  }}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "var(--text-muted)",
-                    cursor: "pointer",
-                    padding: 0,
-                  }}
-                >
-                  ← Back to Sign In
-                </button>
-              </div>
-            </form>
+            <ForgotPasswordForm
+              resetEmail={resetEmail}
+              setResetEmail={setResetEmail}
+              loading={loading}
+              onSubmit={handleForgotPassword}
+              onBackToSignIn={() => {
+                changeView("signin");
+                clearMessages();
+              }}
+            />
           )}
 
-          {/* ════ VIEW 5: RESET PASSWORD WITH CODE ════ */}
           {view === "reset-password" && (
-            <form onSubmit={handleResetPassword} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "center" }}>
-                <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>
-                  6-Digit Reset Code
-                </label>
-                <input
-                  type="text"
-                  maxLength={6}
-                  value={resetCode}
-                  onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ""))}
-                  placeholder="123456"
-                  autoFocus
-                  required
-                  style={{
-                    fontSize: 26,
-                    letterSpacing: "8px",
-                    textAlign: "center",
-                    fontFamily: "monospace",
-                    fontWeight: 800,
-                    padding: "12px 14px",
-                    background: "var(--bg-input)",
-                    border: "2px solid #EF4444",
-                    borderRadius: 12,
-                    color: "#EF4444",
-                  }}
-                />
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>New Password</label>
-                <input
-                  type="password"
-                  value={resetNewPassword}
-                  onChange={(e) => setResetNewPassword(e.target.value)}
-                  placeholder="Create new password (min 4 chars)"
-                  required
-                  style={{
-                    padding: "10px 14px",
-                    background: "var(--bg-input)",
-                    border: "1px solid var(--border-subtle)",
-                    borderRadius: 10,
-                    color: "var(--text-primary)",
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Confirm New Password</label>
-                <input
-                  type="password"
-                  value={resetConfirmPassword}
-                  onChange={(e) => setResetConfirmPassword(e.target.value)}
-                  placeholder="Re-enter new password"
-                  required
-                  style={{
-                    padding: "10px 14px",
-                    background: "var(--bg-input)",
-                    border: "1px solid var(--border-subtle)",
-                    borderRadius: 10,
-                    color: "var(--text-primary)",
-                    fontSize: 14,
-                  }}
-                />
-              </div>
-
-              <div style={{ marginTop: 8 }}>
-                <Button v="primary" full type="submit" disabled={loading || resetCode.length !== 6}>
-                  {loading ? "Updating password..." : "Update Password & Sign In →"}
-                </Button>
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, marginTop: 4 }}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    changeView("signin");
-                    setErrorMsg("");
-                    setInfoMsg("");
-                  }}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "var(--text-muted)",
-                    cursor: "pointer",
-                    padding: 0,
-                  }}
-                >
-                  ← Back to Sign In
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleResendCode("password_reset")}
-                  disabled={resendCooldown > 0}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: resendCooldown > 0 ? "var(--text-faint)" : "var(--primary-text)",
-                    fontWeight: 700,
-                    cursor: resendCooldown > 0 ? "default" : "pointer",
-                    padding: 0,
-                  }}
-                >
-                  {resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend Code"}
-                </button>
-              </div>
-            </form>
+            <ResetPasswordForm
+              resetCode={resetCode}
+              setResetCode={setResetCode}
+              resetNewPassword={resetNewPassword}
+              setResetNewPassword={setResetNewPassword}
+              resetConfirmPassword={resetConfirmPassword}
+              setResetConfirmPassword={setResetConfirmPassword}
+              loading={loading}
+              resendCooldown={resendCooldown}
+              onSubmit={handleResetPassword}
+              onResend={() => handleResendCode("password_reset")}
+              onBackToSignIn={() => {
+                changeView("signin");
+                clearMessages();
+              }}
+            />
           )}
         </div>
       </div>

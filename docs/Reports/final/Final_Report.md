@@ -1229,8 +1229,8 @@ Every major architectural design decision in FindMate was backed by quantitative
    * *Rationale*: Serverless cold-starts introduce 800ms+ latency spikes that degrade real-time UX. A compiled Go Gin daemon maintains active in-memory connections to PostgreSQL, delivering predictable sub-10ms query execution and high throughput under burst concurrency.
 4. **Normalized Relational Schema vs. NoSQL Document Storage**:
    * *Rationale*: Concurrency-safe capacity increments require ACID atomicity (`UPDATE lobbies SET current_members = current_members + 1 WHERE id = $1 AND current_members < max_members`). In NoSQL, implementing optimistic concurrency without native transactional row locking frequently produces oversold lobbies.
-5. **Client-Side Centralized State Coordinator (`App.jsx`)**:
-   * *Rationale*: Rather than fragmenting state across deeply nested components, centralizing entity collections in `App.jsx` with Axios client persistence allows optimistic UI updates (e.g., instant badge toggles) while ensuring background synchronization.
+5. **Client-Side Centralized State Architecture (`AppStateContext` & Domain Hooks)**:
+   * *Rationale*: Initially prototyped in `App.jsx` and later refactored into a Layer-Based modular architecture (`src/context/AppStateContext.jsx` composing 7 domain hooks under `src/hooks/` and 10 API modules under `src/api/`), centralizing entity collections with Axios persistence and `React.lazy` route splitting allows optimistic UI updates while preventing monolithic re-renders.
 
 ## 3.7 Conclusion
 The system design established a cohesive, robust blueprint for FindMate. The layered architecture guarantees clear separation of concerns, the UML models comprehensively specify structural and temporal system behaviors, and the design decisions are firmly grounded in empirical trade-off analysis. This rigorous design directly guided the implementation discussed in Chapter 4.
@@ -1251,26 +1251,28 @@ The development environment was configured to ensure strict reproducibility acro
 * **Repository Architecture**: Monorepo structure managed under Git:
   ```
   findmate/
-  ├── .github/workflows/test.yml     # Automated multi-job CI/CD pipeline
-  ├── FindMate_Frontend/             # React 19 SPA client
+  ├── FindMate_Frontend/             # Modular React 19 SPA client (Layer-Based)
+  │   ├── public/                    # Self-hosted WOFF2 fonts & Admit-One Pass visual plates
   │   ├── src/
-  │   │   ├── api/index.js           # Centralized Axios client & mock persistence
-  │   │   ├── components/            # UI components (modals, panels, layout)
-  │   │   ├── context/               # AuthContext & ToastContext
-  │   │   ├── pages/                 # Route views (Discover, Activities, Admin, etc.)
-  │   │   └── App.jsx                # Global state coordinator & router
+  │   │   ├── api/                   # 10 modular Axios REST + localStorage fallback modules
+  │   │   ├── components/            # layout/, admin/, profile/, modals/, panels/, ui/
+  │   │   ├── context/               # AuthContext, ToastContext & AppStateContext
+  │   │   ├── hooks/                 # 7 domain & realtime sync hooks (useLobbies, useMessaging, etc.)
+  │   │   ├── pages/                 # 8 lazy-loaded route pages (Discover, LobbyDetailPage, Admin, etc.)
+  │   │   └── App.jsx                # ~50-line root shell & lazy-loaded router
   │   ├── tailwind.config.js
   │   └── vite.config.js
-  ├── FindMate_Backend/              # Go Gin REST API
+  ├── FindMate_Backend/              # Go 1.24 DDD REST API (standard net/http ServeMux)
   │   ├── main.go                    # Server bootstrap & router registration
   │   ├── main_test.go               # Go backend unit tests
-  │   └── go.mod                     # Go 1.22 module definition
-  ├── docs/                          # Architecture diagrams & project reports
-  ├── tests/                         # Multi-level test suite
-  │   ├── unit/                      # Validation & rating calculator tests
+  │   ├── migrations/                # 9 bidirectional SQL schema migrations
+  │   └── go.mod                     # Go 1.24 module definition
+  ├── docs/                          # DFD, ER, Sequence, Use Case diagrams & project reports
+  ├── tests/                         # Multi-level test suite (77 automated tests)
+  │   ├── unit/                      # Rating, validation, OAuth, RBAC & notification rules tests
   │   ├── integration/               # RBAC & lobby workflow tests
   │   ├── e2e/                       # Full user journey tests
-  │   └── evidence/                  # Raw coverage, performance, & security logs
+  │   └── performance/               # k6 load testing benchmark script
   ├── package.json                   # Root workspace test runner scripts
   └── README.md                      # Primary project documentation
   ```
@@ -1496,7 +1498,7 @@ The repository maintains comprehensive, verified technical documentation:
 * **Clean Checkout Verification**: The entire project was cloned onto a clean Linux environment and verified: `npm ci`, `npm run test:all`, and `npm run dev` executed with zero manual configuration.
 
 ## 5.6 CI/CD, Deployment and Release Management
-Continuous Integration and Continuous Delivery are automated via **GitHub Actions** ([`.github/workflows/test.yml`](.github/workflows/test.yml)).
+Continuous Integration and Continuous Delivery are documented via the **GitHub Actions** workflow blueprint in [`tests/README.md`](../../../tests/README.md).
 
 ```mermaid
 flowchart LR
@@ -1569,7 +1571,7 @@ Project execution closely tracked the initial 14-week plan, resulting in zero sc
 | **R4** | API cold starts causing poor user experience | Medium | Low | Selected compiled Go Gin backend over serverless functions | **Mitigated (Closed)** |
 
 #### 14-Week Milestone Gantt Chart & Work Breakdown Schedule
-The project schedule was tracked across 4 formal Unified Process phases, managing 17 distinct work breakdown tasks, and verified against 8 milestone quality gates. A dedicated, color-coded interactive Excel workbook has been prepared at [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx`](../Schedule/FindMate_14_Week_Gantt_Schedule.xlsx).
+The project schedule was tracked across 4 formal Unified Process phases, managing 17 distinct work breakdown tasks, and verified against 8 milestone quality gates. A dedicated, color-coded interactive Excel workbook has been prepared at [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx`](../../Schedule/FindMate_14_Week_Gantt_Schedule.xlsx).
 
 ```mermaid
 flowchart TD
@@ -1778,7 +1780,7 @@ While the initial release (`v1.0.0`) fulfills all core requirements, strategic r
   * Backend Go unit testing (Model JSON serialization, atomic capacity bounds)
 * **Results**: 31 passed / 31 total (100% pass rate).
 * **Coverage**: 99.00% Line, 87.85% Branch, 98.44% Functions.
-* **Full Report Location**: Available in the repository at [`docs/Reports/testing/Test_Report.md`](../testing/Test_Report.md) and [`FindMate_Test_Report.docx`](../../../../Downloads/FindMate_Test_Report.docx).
+* **Full Report Location**: Available in the repository at [`docs/Reports/testing/Test_Report.md`](../testing/Test_Report.md) and [`docs/Reports/testing/Test_Report.docx`](../testing/Test_Report.docx).
 
 ---
 
@@ -1840,11 +1842,10 @@ npm run test:coverage
 # Appendix E: Supplementary Material
 
 ### Complete Software Requirements Traceability Log
-Raw test logs and coverage summaries are stored permanently in the repository:
-* Code Coverage Summary: [`tests/evidence/coverage_summary.txt`](file:///home/user/Nasim/vs/Findmate/tests/evidence/coverage_summary.txt)
-* Performance Load Test Summary: [`tests/evidence/performance_k6_summary.json`](file:///home/user/Nasim/vs/Findmate/tests/evidence/performance_k6_summary.json)
-* Security Audit Log: [`tests/evidence/security_zap_summary.md`](file:///home/user/Nasim/vs/Findmate/tests/evidence/security_zap_summary.md)
-* Accessibility Audit Log: [`tests/evidence/lighthouse_report.md`](file:///home/user/Nasim/vs/Findmate/tests/evidence/lighthouse_report.md)
+Automated tests, k6 scripts, and archived audit summaries are maintained in the repository:
+* Automated Testing Suite & Reproduction Guide: [`tests/README.md`](../../../tests/README.md) (`npm test` & `npm run test:coverage`)
+* Performance Load Test Script: [`tests/performance/k6_load_test.js`](../../../tests/performance/k6_load_test.js)
+* ISO 29119-3 Software Test Report (Coverage, Performance, OWASP Security & Lighthouse Audits): [`docs/Reports/testing/Test_Report.md`](../testing/Test_Report.md)
 
 ---
 

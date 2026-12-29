@@ -1,5 +1,3 @@
-// Toast component matching Figma design (bottom center pill notification)
-
 import { useEffect } from 'react'
 
 export default function Toast({ msg, message, onDone, onDismiss, type = 'success' }) {
@@ -14,17 +12,18 @@ export default function Toast({ msg, message, onDone, onDismiss, type = 'success
 
   if (!text) return null
 
-  const typeStyles = {
-    success: { background: '#111827', border: '1px solid #374151', color: '#F9FAFB' },
-    error: { background: '#881337', border: '1px solid #E11D48', color: '#FFE4E6' },
-    info: { background: '#1E1B4B', border: '1px solid #6366F1', color: '#EEF2FF' },
-    warning: { background: '#451A03', border: '1px solid #D97706', color: '#FEF3C7' },
-  }
-
-  const currentStyle = typeStyles[type] || typeStyles.success
+  const dotColor =
+    type === 'error'
+      ? 'var(--danger)'
+      : type === 'warning'
+        ? 'var(--warning)'
+        : type === 'info'
+          ? 'var(--primary)'
+          : 'var(--verified)'
 
   return (
     <div
+      role="status"
       className="fade-in"
       style={{
         position: 'fixed',
@@ -32,25 +31,33 @@ export default function Toast({ msg, message, onDone, onDismiss, type = 'success
         left: '50%',
         transform: 'translateX(-50%)',
         zIndex: 9999,
-        background: currentStyle.background,
-        border: currentStyle.border,
-        borderRadius: 10,
-        padding: '10px 20px',
-        color: currentStyle.color,
+        background: 'var(--text-primary)',
+        border: '1.5px solid var(--border-ink)',
+        borderRadius: 7,
+        padding: '10px 18px',
+        color: 'var(--bg-canvas)',
         fontSize: 13,
         fontWeight: 600,
-        boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+        boxShadow: 'var(--card-shadow-hover)',
         pointerEvents: 'none',
         whiteSpace: 'nowrap',
-        fontFamily: 'var(--font-inter)',
+        fontFamily: 'var(--font-sans)',
         display: 'flex',
         alignItems: 'center',
-        gap: 8,
+        gap: 9,
       }}
     >
-      {type === 'error' && '⚠️ '}
-      {type === 'info' && 'ℹ️ '}
-      {text}
+      <span
+        style={{
+          width: 8,
+          height: 8,
+          borderRadius: '50%',
+          background: dotColor,
+          display: 'inline-block',
+          flexShrink: 0,
+        }}
+      />
+      <span>{text}</span>
     </div>
   )
 }

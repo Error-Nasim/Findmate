@@ -46,14 +46,14 @@ export default function AcceptedModal({ name, lobbyTitle, onClose, onChat, onDM 
             style={{
               width: "100%",
               padding: 12,
-              background: "#6366F1",
+              background: "#0856C8",
               border: "none",
               borderRadius: 10,
               color: "#fff",
               fontSize: 14,
               fontWeight: 700,
               cursor: "pointer",
-              boxShadow: "0 2px 8px rgba(99,102,241,0.25)",
+              boxShadow: "none",
               transition: "all 0.15s ease",
             }}
           >

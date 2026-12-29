@@ -2,139 +2,422 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ─── CSS Theme Variables ─── */
+/* ─── Self-Hosted Fonts (Admit-One Pass) ─── */
+@font-face {
+  font-family: "Freeman";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/freeman-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Freeman";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/freeman-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/public-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Public Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/public-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ─── Admit-One Pass Design Tokens ─── */
 :root {
-  --font-inter: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  
-  /* Light Theme (Figma Default) */
-  --bg-canvas: #F8FAFC;
-  --bg-surface: #FFFFFF;
-  --bg-surface-alt: #F1F5F9;
-  --bg-card: #FFFFFF;
+  --font-display: "Freeman", "Public Sans", system-ui, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-inter: var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Light Theme — Warm Uncoated Ticket Stock */
+  --bg-canvas: #F4F1EA;
+  --bg-surface: #F4F1EA;
+  --bg-surface-alt: #EBE7DC;
+  --bg-card: #F8F6F0;
   --bg-input: #FFFFFF;
-  --border-subtle: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --text-primary: #0F172A;
-  --text-secondary: #334155;
-  --text-muted: #64748B;
-  --text-faint: #94A3B8;
-  --primary: #6366F1;
-  --primary-light: #EEF2FF;
-  --primary-border: #C7D2FE;
-  --primary-text: #4F46E5;
-  --card-shadow: 0 4px 20px -2px rgba(99, 102, 241, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
-  --card-shadow-hover: 0 14px 30px -4px rgba(99, 102, 241, 0.12), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
-  --hero-glow: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.1) 0%, rgba(248, 250, 252, 0) 65%);
+  --border-ink: #16171B;
+  --border-subtle: #D2CEC2;
+  --border-strong: #16171B;
+  --text-primary: #14151B;
+  --text-secondary: #2B2D33;
+  --text-muted: #525357;
+  --text-faint: #75767A;
+
+  /* Campus Pass Cobalt — Structural Primary */
+  --primary: #0856C8;
+  --primary-hover: #0644A0;
+  --primary-light: #E8F0FC;
+  --primary-border: #B3CEF5;
+  --primary-text: #0856C8;
+
+  /* Verified Punch Lime — Strictly Reserved for Open Slots & Reliability Seals */
+  --verified: #4D9E18;
+  --verified-ink: #3E8112;
+  --verified-bg: #EBF6E2;
+  --verified-border: #B8DF9C;
+
+  /* Semantic Status */
+  --danger: #D92D20;
+  --danger-bg: #FEECEB;
+  --danger-border: #F6B8B3;
+  --warning: #B54708;
+  --warning-bg: #FEF4E6;
+  --warning-border: #F5CFA0;
+
+  --card-shadow: 0 2px 0 rgba(22, 23, 27, 0.06);
+  --card-shadow-hover: 0 8px 24px -6px rgba(22, 23, 27, 0.12);
+  --paper-texture: url("/assets/plates/paper-grain.png");
+  --paper-texture-opacity: 1;
 }
 
 [data-theme="dark"] {
-  /* Dark Theme */
-  --bg-canvas: #0B0F17;
-  --bg-surface: #111827;
-  --bg-surface-alt: #1F2937;
-  --bg-card: #111827;
-  --bg-input: #0B0F17;
-  --border-subtle: #374151;
-  --border-strong: #4B5563;
-  --text-primary: #F9FAFB;
-  --text-secondary: #E5E7EB;
-  --text-muted: #9CA3AF;
-  --text-faint: #6B7280;
-  --primary: #6366F1;
-  --primary-light: rgba(99, 102, 241, 0.15);
-  --primary-border: rgba(99, 102, 241, 0.35);
-  --primary-text: #818CF8;
-  --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
-  --card-shadow-hover: 0 0 35px rgba(99, 102, 241, 0.18);
-  --hero-glow: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.15) 0%, rgba(11, 15, 23, 0) 70%);
+  /* Dark Theme — Ink-Stock Evening Pass */
+  --bg-canvas: #121417;
+  --bg-surface: #171A1F;
+  --bg-surface-alt: #1E2229;
+  --bg-card: #181B21;
+  --bg-input: #111317;
+  --border-ink: #E5E3D8;
+  --border-subtle: #2D323B;
+  --border-strong: #4A515E;
+  --text-primary: #F4F3E8;
+  --text-secondary: #D4D3C8;
+  --text-muted: #9A9B9E;
+  --text-faint: #6E7178;
+
+  --primary: #2D74E7;
+  --primary-hover: #1D62D1;
+  --primary-light: rgba(45, 116, 231, 0.16);
+  --primary-border: rgba(45, 116, 231, 0.42);
+  --primary-text: #6BA5FF;
+
+  --verified: #68C62B;
+  --verified-ink: #7FE03F;
+  --verified-bg: rgba(104, 198, 43, 0.14);
+  --verified-border: rgba(104, 198, 43, 0.4);
+
+  --danger: #F97066;
+  --danger-bg: rgba(249, 112, 102, 0.14);
+  --danger-border: rgba(249, 112, 102, 0.35);
+  --warning: #F79009;
+  --warning-bg: rgba(247, 144, 9, 0.14);
+  --warning-border: rgba(247, 144, 9, 0.35);
+
+  --card-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  --card-shadow-hover: 0 10px 28px -6px rgba(0, 0, 0, 0.55);
+  --paper-texture: none;
+  --paper-texture-opacity: 0;
 }
 
-/* ─── Base Reset ─── */
-* {
+/* ─── Base Reset & Browser Surfaces ─── */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-body {
-  font-family: var(--font-inter);
+html {
   background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+  background-size: 224px 224px;
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   margin: 0;
   transition: background-color 0.2s ease, color 0.2s ease;
+  caret-color: var(--primary);
+}
+
+::selection {
+  background-color: var(--primary);
+  color: #FFFFFF;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* ─── Custom Scrollbar ─── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--border-subtle);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  background: var(--text-muted);
 }
 
 /* ─── Input / Textarea Reset ─── */
-input, textarea, select {
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-sans);
+}
+input,
+textarea,
+select {
   outline: none;
-  font-family: var(--font-inter);
 }
 input::placeholder,
 textarea::placeholder {
   color: var(--text-faint);
 }
 
-/* ─── Animations ─── */
+/* ─── Admit-One Pass Ticket Architecture ─── */
+.fm-ticket {
+  position: relative;
+  background-color: var(--bg-canvas);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+  background-size: 224px 224px;
+  border: 1.5px solid var(--border-ink);
+}
 
-/* Pulse dot — green online indicator */
+.fm-ticket-notched {
+  position: relative;
+  background-color: var(--bg-canvas);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+  background-size: 224px 224px;
+  border-top: 1.5px solid var(--border-ink);
+  border-bottom: 1.5px solid var(--border-ink);
+  border-left: 1.5px solid var(--border-ink);
+  border-right: 1.5px solid var(--border-ink);
+}
+
+.fm-scallop-left,
+.fm-scallop-right {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  width: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+}
+.fm-scallop-left {
+  left: -1.5px;
+}
+.fm-scallop-right {
+  right: -1.5px;
+}
+.fm-scallop-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--bg-canvas);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+  background-size: 224px 224px;
+  border: 1.5px solid var(--border-ink);
+  flex-shrink: 0;
+}
+.fm-scallop-left .fm-scallop-dot {
+  margin-left: -7px;
+}
+.fm-scallop-right .fm-scallop-dot {
+  margin-left: 1px;
+}
+
+.fm-tear-notch-top,
+.fm-tear-notch-bottom {
+  position: absolute;
+  width: 24px;
+  height: 13px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 5;
+}
+.fm-tear-notch-top {
+  top: -1.5px;
+}
+.fm-tear-notch-bottom {
+  bottom: -1.5px;
+}
+.fm-tear-notch-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--bg-canvas);
+  background-image: var(--paper-texture);
+  background-repeat: repeat;
+  background-size: 224px 224px;
+  border: 1.5px solid var(--border-ink);
+}
+.fm-tear-notch-top .fm-tear-notch-circle {
+  margin-top: -12px;
+}
+.fm-tear-notch-bottom .fm-tear-notch-circle {
+  margin-top: 1px;
+}
+
+/* ─── Motion Grammar (Single Authored Punch/Stamp Rhythm) ─── */
+@keyframes fmStampPress {
+  0% {
+    opacity: 0.2;
+    transform: scale(1.18) rotate(-4deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.96) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.fm-stamp-settled {
+  animation: fmStampPress 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 .pulse-dot {
   animation: pulse-glow 2s ease-in-out infinite;
 }
 @keyframes pulse-glow {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50%       { opacity: 0.6; transform: scale(1.2); }
+  50% { opacity: 0.65; transform: scale(1.15); }
 }
 
-/* Slide in from right — panels */
 .slide-in-right {
-  animation: slideInRight 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes slideInRight {
-  0%   { transform: translateX(100%); }
+  0% { transform: translateX(100%); }
   100% { transform: translateX(0); }
 }
 
-/* Fade in — dropdowns, notifications */
 .fade-in {
-  animation: fadeIn 0.2s ease;
+  animation: fadeIn 0.18s ease-out;
 }
 @keyframes fadeIn {
-  0%   { opacity: 0; transform: translateY(-8px); }
+  0% { opacity: 0; transform: translateY(-6px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 
-/* Modal in — modals scale up */
 .modal-in {
-  animation: modalIn 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  animation: modalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes modalIn {
-  0%   { opacity: 0; transform: scale(0.95) translateY(12px); }
+  0% { opacity: 0; transform: scale(0.97) translateY(8px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* Progress bar smooth width transition */
 .progress-bar {
-  transition: width 0.4s;
+  transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ─── Admin Dashboard Sidebar Responsive ─── */
+/* ─── Responsive Landing & App Helpers ─── */
+.fm-container {
+  width: 100%;
+  max-width: 1016px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 1200px) {
+  .fm-container {
+    max-width: 75.6vw;
+  }
+}
+
+.fm-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.fm-step-col + .fm-step-col {
+  border-left: 1.5px dashed var(--border-ink);
+}
+
+.fm-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fm-compare-col-left {
+  border-right: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 760px) {
+  .fm-compare-grid {
+    grid-template-columns: 1fr;
+  }
+  .fm-compare-col-left {
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+@media (max-width: 860px) {
+  .fm-steps-grid {
+    grid-template-columns: 1fr;
+  }
+  .fm-step-col + .fm-step-col {
+    border-left: none;
+    border-top: 1.5px dashed var(--border-ink);
+  }
+}
+
 @media (max-width: 960px) {
   .admin-layout {
     flex-direction: column !important;
@@ -143,5 +426,38 @@ textarea::placeholder {
     width: 100% !important;
     position: static !important;
     top: auto !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .fm-hero-pass-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .fm-hero-slots-col {
+    border-right: none !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+    padding: 14px 18px !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+  }
+  .fm-hero-stub-col {
+    border-left: none !important;
+    border-top: 1.5px dashed var(--border-ink) !important;
+    padding: 18px 18px 16px !important;
+  }
+  .fm-tear-notch-top,
+  .fm-tear-notch-bottom,
+  .fm-scallop-left,
+  .fm-scallop-right {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

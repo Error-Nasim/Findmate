@@ -22,9 +22,8 @@ The project was delivered with **zero schedule variance (0 weeks)**, passing all
 
 ## 2. Dedicated Excel Spreadsheet Deliverable
 
-An interactive, color-coded, professional Excel spreadsheet has been prepared and published in both the repository and user downloads:
+An interactive, color-coded, professional Excel spreadsheet has been prepared and published in the repository:
 - **Project Repository Path**: [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.xlsx`](./FindMate_14_Week_Gantt_Schedule.xlsx)
-- **Direct Downloads Copy**: [`/home/user/Downloads/FindMate_14_Week_Gantt_Schedule.xlsx`](file:///home/user/Downloads/FindMate_14_Week_Gantt_Schedule.xlsx)
 - **Universal CSV Format**: [`docs/Schedule/FindMate_14_Week_Gantt_Schedule.csv`](./FindMate_14_Week_Gantt_Schedule.csv)
 
 ### Excel Workbook Features:

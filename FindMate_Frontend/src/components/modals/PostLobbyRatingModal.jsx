@@ -173,7 +173,7 @@ export default function PostLobbyRatingModal({
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "space-between",
-            background: "linear-gradient(135deg, rgba(99,102,241,0.12), rgba(16,185,129,0.08))",
+            background: "linear-gradient(135deg, var(--primary-light), rgba(16,185,129,0.08))",
           }}
         >
           <div>

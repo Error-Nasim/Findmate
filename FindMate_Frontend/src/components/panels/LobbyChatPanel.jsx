@@ -158,8 +158,8 @@ export default function LobbyChatPanel({
                 style={{
                   padding: "4px 10px",
                   borderRadius: 14,
-                  background: "rgba(99,102,241,0.12)",
-                  border: "1px solid rgba(99,102,241,0.25)",
+                  background: "var(--primary-light)",
+                  border: "1px solid var(--primary-border)",
                   color: "var(--primary-text)",
                   fontSize: 12,
                   fontWeight: 700,
@@ -331,7 +331,7 @@ export default function LobbyChatPanel({
                       lineHeight: 1.5,
                       padding: "10px 14px",
                       color: isMe ? "#fff" : "var(--text-secondary)",
-                      background: isMe ? "#6366F1" : "var(--bg-surface-alt)",
+                      background: isMe ? "#0856C8" : "var(--bg-surface-alt)",
                       border: isMe ? "none" : "1px solid var(--border-subtle)",
                       borderRadius: isMe ? "14px 4px 14px 14px" : "4px 14px 14px 14px",
                       wordBreak: "break-word",
@@ -395,13 +395,13 @@ export default function LobbyChatPanel({
                 onClick={handleSend}
                 style={{
                   padding: "11px 18px",
-                  background: "#6366F1",
+                  background: "#0856C8",
                   border: "none",
                   borderRadius: 10,
                   color: "#fff",
                   fontSize: 16,
                   cursor: "pointer",
-                  boxShadow: "0 2px 8px rgba(99,102,241,0.25)",
+                  boxShadow: "none",
                 }}
               >
                 ➤

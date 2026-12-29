@@ -104,7 +104,7 @@ export function GitHubIcon({ size = 18 }) {
   );
 }
 
-export function MailIcon({ size = 16, color = '#818CF8' }) {
+export function MailIcon({ size = 16, color = '#0856C8' }) {
   return (
     <svg
       width={size}
@@ -123,7 +123,7 @@ export function MailIcon({ size = 16, color = '#818CF8' }) {
   );
 }
 
-export function SearchIcon({ size = 16, color = '#818CF8' }) {
+export function SearchIcon({ size = 16, color = '#0856C8' }) {
   return (
     <svg
       width={size}
@@ -142,7 +142,7 @@ export function SearchIcon({ size = 16, color = '#818CF8' }) {
   );
 }
 
-export function SparklesIcon({ size = 16, color = '#818CF8' }) {
+export function SparklesIcon({ size = 16, color = '#0856C8' }) {
   return (
     <svg
       width={size}
@@ -157,7 +157,7 @@ export function SparklesIcon({ size = 16, color = '#818CF8' }) {
   );
 }
 
-export function ChatBubbleIcon({ size = 16, color = '#818CF8' }) {
+export function ChatBubbleIcon({ size = 16, color = '#0856C8' }) {
   return (
     <svg
       width={size}

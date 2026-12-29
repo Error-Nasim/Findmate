@@ -36,7 +36,13 @@ docs/
 ├── README.md                              # Master Documentation Index (this file)
 ├── Presentation_Slide.pptx                # Official Course Defense & Presentation Slides (24 Slides, PPTX)
 │
-├── Diagrams/                              # System UML, Database Schemas & Visual Modeling
+├── Diagrams/                              # System DFD, UML, Database Schemas & Visual Modeling
+│   ├── DFD_Diagram.md                     # Data Flow Diagrams (Context Level 0, Level 1 & Level 2)
+│   ├── DFD Diagram/                       # Source .drawio files for all 3 DFD levels
+│   │   ├── README.md
+│   │   ├── DFD Context Level 0.drawio
+│   │   ├── DFD Level 1.drawio
+│   │   └── DFD Level 2.drawio
 │   ├── ER_Diagram.md                      # Chen's ER Model & Crow's Foot Relational Schema
 │   ├── ER Diagram.drawio                  # Native editable schema diagram file (draw.io)
 │   ├── Sequence_Diagram.md                # 5 Core temporal workflows (Auth, Lobby, Pitch, Chat, Mod)
@@ -88,19 +94,18 @@ docs/
 | **Testing & QA**          | **Official Software Test Report (Word)**     | Completed | [`Reports/testing/Test_Report.docx`](./Reports/testing/Test_Report.docx)                           | Populated `.docx` document conforming to course template for Exp 9 & 10 grading.                    |
 | **Testing & QA**          | **Official Software Test Report (Markdown)** | Completed | [`Reports/testing/Test_Report.md`](./Reports/testing/Test_Report.md)                               | 13-section ISO 29119-3 report covering RTM, BVA/EP, state transitions, CI, coverage, and sign-offs. |
 | **Testing & QA**          | **Automated Testing Suite & QA Guide**       | Completed | [`tests/README.md`](../tests/README.md)                                                            | Guide to running all 77 automated test cases, coverage measurement, and k6 performance scripts.     |
-| **Testing Evidence**      | **V8 Automated Code Coverage (99%)**         | Completed | [`tests/evidence/coverage_summary.txt`](../tests/evidence/coverage_summary.txt)                    | Detailed line (99%), branch (87.85%), and function (98.44%) coverage report.                        |
-| **Testing Evidence**      | **k6 Performance Report (p95 = 188ms)**      | Completed | [`tests/evidence/performance_k6_summary.json`](../tests/evidence/performance_k6_summary.json)      | High-concurrency load testing metrics under 20 concurrent virtual users.                            |
-| **Testing Evidence**      | **OWASP Security & ASVS Audit**              | Completed | [`tests/evidence/security_zap_summary.md`](../tests/evidence/security_zap_summary.md)              | DAST scan findings, `npm audit` zero-vulnerability report, and RBAC security checks.                |
-| **Testing Evidence**      | **Lighthouse Accessibility Audit**           | Completed | [`tests/evidence/lighthouse_report.md`](../tests/evidence/lighthouse_report.md)                    | WCAG 2.2 AA evaluation scoring 96/100 on primary discovery feeds.                                   |
+| **Testing Evidence**      | **V8 Coverage, k6, OWASP & Lighthouse Audits** | Completed | [`Reports/testing/Test_Report.md`](./Reports/testing/Test_Report.md)                             | Full recorded metrics: 99% line coverage, p95 = 188.4 ms, OWASP ASVS Level 1, 96/100 Lighthouse.    |
+| **Testing Script**        | **k6 Load & Performance Benchmark Script**   | Completed | [`tests/performance/k6_load_test.js`](../tests/performance/k6_load_test.js)                        | High-concurrency load testing script simulating 20 concurrent virtual users.                        |
+| **Architecture**          | **Data Flow Diagrams (DFD Level 0–2)**       | Completed | [`Diagrams/DFD_Diagram.md`](./Diagrams/DFD_Diagram.md)                                             | Context Level 0, Level 1, and Level 2 DFDs plus native `.drawio` files in `Diagrams/DFD Diagram/`.  |
 | **Architecture**          | **Entity-Relationship Model (ERD)**          | Completed | [`Diagrams/ER_Diagram.md`](./Diagrams/ER_Diagram.md)                                               | Chen's modular ER model and standard Crow's Foot relational database schema.                        |
 | **Architecture**          | **Native Vector ER Schema (.drawio)**        | Completed | [`Diagrams/ER Diagram.drawio`](./Diagrams/ER%20Diagram.drawio)                                     | Native editable vector diagram file ready for diagrams.net (draw.io).                               |
 | **Architecture**          | **System Sequence Diagrams**                 | Completed | [`Diagrams/Sequence_Diagram.md`](./Diagrams/Sequence_Diagram.md)                                   | 5 end-to-end temporal lifelines covering Auth, Lobby CRUD, Vetting, DMs, and Moderation.            |
 | **Architecture**          | **Use Case Diagrams & Specifications**       | Completed | [`Diagrams/Usecase Diagram/UseCase_Diagram.md`](./Diagrams/Usecase%20Diagram/UseCase_Diagram.md)   | High-level system boundary diagram and 4 subsystem-level use case models.                           |
-| **Backend**               | **Go 1.22 DDD REST API Architecture**        | Completed | [`FindMate_Backend/README.md`](../FindMate_Backend/README.md)                                      | Endpoint catalog, Go domain services, PostgreSQL migrations, and passing backend unit tests.        |
-| **Frontend**              | **React 19 Frontend Architecture**           | Completed | [`FindMate_Frontend/README.md`](../FindMate_Frontend/README.md)                                    | Component hierarchy, client-side routes, mock persistence engine, and theme tokens.                 |
-| **Live App**              | **Production Single-Page Application**       |   Live    | [**https://findmate-psi.vercel.app/**](https://findmate-psi.vercel.app/)                           | Deployed on Vercel Edge CDN with client-side SPA routing and dark/light theme engine.               |
+| **Backend**               | **Go 1.24 DDD REST API Architecture**        | Completed | [`FindMate_Backend/README.md`](../FindMate_Backend/README.md)                                      | Endpoint catalog, Go domain services, 9 PostgreSQL migrations, and passing backend unit tests.      |
+| **Frontend**              | **React 19 Modular Frontend Architecture**   | Completed | [`FindMate_Frontend/README.md`](../FindMate_Frontend/README.md)                                    | Layer-based hooks/context/API structure, lazy-loaded routes, Admit-One Pass UI & Go REST client.    |
+| **Live App**              | **Production Single-Page Application**       |   Live    | [**https://findmate-psi.vercel.app/**](https://findmate-psi.vercel.app/)                           | Deployed on Vercel Edge CDN with client-side SPA routing and Admit-One Pass light/dark themes.      |
 | **Live API**              | **Production Go REST API Microservice**      |   Live    | [`https://findmate-dctf.onrender.com`](https://findmate-dctf.onrender.com/api/health)              | Docker container on Render in AWS Singapore with TLS connection to Neon DB.                         |
-| **Cloud DB**              | **Neon Serverless PostgreSQL Database**      |   Live    | Serverless PostgreSQL 18.6                                                                         | Managed pooled connection in AWS Singapore, 8 automated schema migrations applied.                  |
+| **Cloud DB**              | **Neon Serverless PostgreSQL Database**      |   Live    | Serverless PostgreSQL 18.6                                                                         | Managed pooled connection in AWS Singapore, 9 automated schema migrations applied.                  |
 
 ---
 

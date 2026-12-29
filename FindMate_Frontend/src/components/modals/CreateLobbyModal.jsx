@@ -5,26 +5,39 @@ import { useState, useRef, useEffect } from "react";
 import Button from "../ui/Button.jsx";
 
 const DEFAULT_PLATFORM_TAGS = [
-  "#gaming",
-  "#valorant",
-  "#fps",
-  "#ranked",
-  "#chill",
+  "#assignment",
+  "#labreport",
+  "#study",
+  "#cse416",
+  "#exam",
   "#coding",
   "#leetcode",
   "#python",
   "#javascript",
   "#hackathon",
+  "#gaming",
+  "#valorant",
+  "#fps",
+  "#ranked",
+  "#chill",
   "#sports",
   "#basketball",
   "#football",
-  "#study",
-  "#cse416",
-  "#exam",
   "#fitness",
   "#gym",
   "#yoga",
   "#music",
+];
+
+const PRESET_CATEGORIES = [
+  "Assignment",
+  "Lab Report",
+  "Study",
+  "Coding",
+  "Gaming",
+  "Sports",
+  "Fitness",
+  "Other",
 ];
 
 export default function CreateLobbyModal({
@@ -34,10 +47,14 @@ export default function CreateLobbyModal({
   availableTags = DEFAULT_PLATFORM_TAGS,
 }) {
   const isEditing = Boolean(editingLobby);
+  const initialCat = editingLobby?.category || "Assignment";
+  const isPreset = PRESET_CATEGORIES.filter((c) => c !== "Other").includes(initialCat);
+
   const [title, setTitle] = useState(editingLobby?.title || "");
-  const [category, setCategory] = useState(editingLobby?.category || "Gaming");
+  const [category, setCategory] = useState(isPreset ? initialCat : "Other");
+  const [customCategory, setCustomCategory] = useState(isPreset ? "" : initialCat);
   const [description, setDescription] = useState(editingLobby?.description || "");
-  const [selectedTags, setSelectedTags] = useState(editingLobby?.tags || ["#gaming"]);
+  const [selectedTags, setSelectedTags] = useState(editingLobby?.tags || ["#assignment"]);
   const [tagInput, setTagInput] = useState("");
   const [showTagDropdown, setShowTagDropdown] = useState(false);
   const [maxTeammates, setMaxTeammates] = useState(editingLobby?.max || 4);
@@ -89,12 +106,16 @@ export default function CreateLobbyModal({
   const handlePost = () => {
     if (!title.trim()) return;
 
+    const finalCategory = category === "Other"
+      ? (customCategory.trim() || "Assignment")
+      : category;
+
     onCreate({
       ...(editingLobby ? { id: editingLobby.id } : {}),
       title: title.trim(),
-      category,
+      category: finalCategory,
       description: description.trim() || "Looking for reliable teammates. Let's do this!",
-      tags: selectedTags.length > 0 ? selectedTags : [`#${category.toLowerCase()}`],
+      tags: selectedTags.length > 0 ? selectedTags : [`#${finalCategory.toLowerCase().replace(/[^a-z0-9]/g, "")}`],
       max: Math.max(1, Number(maxTeammates) || 4),
       locMode,
       locationValue: locationValue.trim() || (locMode === "digital" ? "discord.gg/findmate" : "Campus Center"),
@@ -193,7 +214,7 @@ export default function CreateLobbyModal({
               style={{
                 padding: "10px 14px",
                 background: "var(--bg-input)",
-                border: `1px solid ${title ? "#6366F1" : "var(--border-subtle)"}`,
+                border: `1px solid ${title ? "#0856C8" : "var(--border-subtle)"}`,
                 borderRadius: 10,
                 color: "var(--text-primary)",
                 fontSize: 14,
@@ -202,7 +223,7 @@ export default function CreateLobbyModal({
             />
           </div>
 
-          {/* Category */}
+          {/* Category Dropdown (Assignment, Lab Report, or Custom Input) */}
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             <label style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 600 }}>Category</label>
             <select
@@ -210,9 +231,16 @@ export default function CreateLobbyModal({
               onChange={(e) => {
                 const next = e.target.value;
                 setCategory(next);
-                const tagForCat = `#${next.toLowerCase()}`;
-                if (!selectedTags.includes(tagForCat)) {
-                  setSelectedTags((prev) => [tagForCat, ...prev.filter((t) => t !== `#${category.toLowerCase()}`)]);
+                if (next !== "Other") {
+                  const tagForCat = `#${next.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+                  if (!selectedTags.includes(tagForCat)) {
+                    setSelectedTags((prev) => [
+                      tagForCat,
+                      ...prev.filter(
+                        (t) => !PRESET_CATEGORIES.map((c) => `#${c.toLowerCase().replace(/[^a-z0-9]/g, "")}`).includes(t)
+                      ),
+                    ]);
+                  }
                 }
               }}
               style={{
@@ -226,12 +254,49 @@ export default function CreateLobbyModal({
                 fontFamily: "var(--font-inter)",
               }}
             >
-              {["Gaming", "Coding", "Sports", "Study", "Fitness", "Music"].map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
+              <option value="Assignment">📝 Assignment</option>
+              <option value="Lab Report">🧪 Lab Report</option>
+              <option value="Study">📚 Study</option>
+              <option value="Coding">💻 Coding</option>
+              <option value="Gaming">🎮 Gaming</option>
+              <option value="Sports">🏀 Sports</option>
+              <option value="Fitness">🏋️ Fitness</option>
+              <option value="Other">✍️ Other (Type your own…)</option>
             </select>
+
+            {/* Custom Category Input if "Other" is selected */}
+            {category === "Other" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 4 }}>
+                <input
+                  type="text"
+                  value={customCategory}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCustomCategory(val);
+                    if (val.trim()) {
+                      const customTag = `#${val.trim().toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+                      if (customTag.length > 1 && !selectedTags.includes(customTag)) {
+                        setSelectedTags((prev) => [customTag, ...prev]);
+                      }
+                    }
+                  }}
+                  placeholder="Type anything (e.g. Thesis, Robotics, Chess, Math 101)…"
+                  style={{
+                    padding: "10px 14px",
+                    background: "var(--bg-input)",
+                    border: "1px solid #0856C8",
+                    borderRadius: 10,
+                    color: "var(--text-primary)",
+                    fontSize: 14,
+                    fontFamily: "var(--font-inter)",
+                  }}
+                  autoFocus
+                />
+                <span style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                  💡 Enter any custom subject, course code, or activity topic.
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Description */}

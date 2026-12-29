@@ -171,14 +171,13 @@ export default function ApplicantsPanel({
               <div
                 style={{
                   padding: "11px 14px",
-                  background: "var(--bg-surface)",
-                  borderRadius: 10,
+                  background: "var(--bg-surface-alt)",
+                  borderRadius: 6,
                   fontSize: 13,
                   color: "var(--text-secondary)",
                   lineHeight: 1.6,
                   marginBottom: a.status === "pending" ? 14 : 0,
-                  borderLeft: "3px solid #6366F1",
-                  border: "1px solid var(--border-subtle)",
+                  border: "1px dashed var(--border-ink)",
                 }}
               >
                 "{a.message}"
@@ -195,13 +194,13 @@ export default function ApplicantsPanel({
               >
                 <div>
                   <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, marginBottom: 2 }}>RELIABILITY</div>
-                  <div style={{ fontSize: 15, fontWeight: 900, color: "#10B981" }}>
+                  <div className="tabular-nums" style={{ fontSize: 15, fontWeight: 800, fontFamily: "var(--font-mono)", color: "var(--verified-ink)" }}>
                     {a.reliability}%
                   </div>
                 </div>
                 <div>
                   <div style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 700, marginBottom: 2 }}>TEAM-UPS</div>
-                  <div style={{ fontSize: 15, fontWeight: 900, color: "var(--text-primary)" }}>{a.teamUps}</div>
+                  <div className="tabular-nums" style={{ fontSize: 15, fontWeight: 800, fontFamily: "var(--font-mono)", color: "var(--text-primary)" }}>{a.teamUps}</div>
                 </div>
               </div>
 
@@ -217,10 +216,10 @@ export default function ApplicantsPanel({
                     style={{
                       width: "100%",
                       padding: "8px 12px",
-                      background: "rgba(239,68,68,0.08)",
-                      border: "1px solid rgba(239,68,68,0.25)",
-                      borderRadius: 8,
-                      color: "#EF4444",
+                      background: "var(--danger-bg)",
+                      border: "1px solid var(--danger-border)",
+                      borderRadius: 7,
+                      color: "var(--danger)",
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: "pointer",
@@ -230,7 +229,7 @@ export default function ApplicantsPanel({
                       gap: 6,
                     }}
                   >
-                    🚫 Remove from Squad
+                    Remove from Squad
                   </button>
                 </div>
               )}
@@ -240,21 +239,20 @@ export default function ApplicantsPanel({
                   onClick={() => onReview(a)}
                   style={{
                     width: "100%",
-                    padding: "11px",
-                    background: "#6366F1",
+                    padding: "10px",
+                    background: "var(--primary)",
                     border: "none",
-                    borderRadius: 10,
-                    color: "#fff",
+                    borderRadius: 7,
+                    color: "#FFFFFF",
                     fontSize: 13,
                     fontWeight: 700,
                     cursor: "pointer",
-                    boxShadow: "0 2px 8px rgba(99,102,241,0.25)",
-                    transition: "all 0.15s ease",
+                    transition: "background-color 0.15s ease",
                   }}
-                  onMouseEnter={e => e.currentTarget.style.background = '#4F46E5'}
-                  onMouseLeave={e => e.currentTarget.style.background = '#6366F1'}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--primary-hover)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'var(--primary)'}
                 >
-                  Review Request →
+                  Review Pitch →
                 </button>
               )}
             </div>

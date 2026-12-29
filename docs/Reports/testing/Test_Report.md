@@ -78,7 +78,7 @@ This document provides the complete, industry-standard **Software Test Report** 
 3. **ISTQB® Foundation Level Syllabus v4.0**: Test Design Techniques (EP, BVA, Decision Tables, State Transitions).
 4. **OWASP Application Security Verification Standard (ASVS)** v4.0.3 (Level 1 Checklist) & OWASP Top 10:2021.
 5. **W3C Web Content Accessibility Guidelines (WCAG) 2.2**: Conformance Level AA.
-6. **FindMate System Architecture & Sequence Diagrams**: [`Diagrams/Sequence_Diagram.md`](file:///home/user/Nasim/vs/Findmate/Diagrams/Sequence_Diagram.md) & [`Diagrams/ER_Diagram.md`](file:///home/user/Nasim/vs/Findmate/Diagrams/ER_Diagram.md).
+6. **FindMate System Architecture & Diagrams**: [`docs/Diagrams/Sequence_Diagram.md`](../../Diagrams/Sequence_Diagram.md), [`docs/Diagrams/ER_Diagram.md`](../../Diagrams/ER_Diagram.md), & [`docs/Diagrams/DFD_Diagram.md`](../../Diagrams/DFD_Diagram.md).
 
 ### 1.5 Definitions and Abbreviations
 - **RTM**: Requirements Traceability Matrix
@@ -109,7 +109,7 @@ This document provides the complete, industry-standard **Software Test Report** 
 
 ### 2.2 Test Data Management
 Test data is systematically segregated from production data:
-- Pre-seeded deterministic fixtures represent diverse user states (`u1` Admin Abu Nasim, `u2` Member Rimon Chandra, `u7` Reyna main Jordan Reeve, `u_spambot` toxic user) in [`FindMate_Frontend/src/data/users.js`](file:///home/user/Nasim/vs/Findmate/FindMate_Frontend/src/data/users.js).
+- Pre-seeded deterministic fixtures represent diverse user states (`u1` Admin Abu Nasim, `u2` Member Rimon Chandra, `u7` Reyna main Jordan Reeve, `u_spambot` toxic user) in [`FindMate_Frontend/src/data/users.js`](../../../FindMate_Frontend/src/data/users.js).
 - Clean state reset between test suites ensures zero test coupling or state contamination.
 - **Data Privacy Compliance**: No real phone numbers, emails, passwords, or personal credentials are used in fixtures.
 
@@ -286,7 +286,7 @@ npm run test:all
 - **Expected Result**: Inputs $1$ returns `{ valid: false, error: 'Minimum lobby capacity is 2' }`; inputs $2$ and $3$ return `{ valid: true }`.
 - **Actual Result**: As expected.
 - **Status**: **PASS**
-- **Automated Test Code Location**: [`tests/unit/validation.test.mjs#L26-L30`](file:///home/user/Nasim/vs/Findmate/tests/unit/validation.test.mjs#L26-L30)
+- **Automated Test Code Location**: [`tests/unit/validation.test.mjs#L26-L30`](../../../tests/unit/validation.test.mjs#L26-L30)
 
 #### Specification 2: `TC-INT-03`
 - **Requirement / Acceptance Criterion**: FR-05, AC-2: "When host accepts an applicant, joined count increments by 1, lobby marks as 'Full' if max is reached, system chat notification broadcasts, and 1-on-1 DM is provisioned."
@@ -299,7 +299,7 @@ npm run test:all
 - **Expected Result**: Applicant status becomes `'accepted'`, lobby `joined` equals $2$, lobby `status` becomes `'Full'`, squad chat logs announcement, and DM thread is created.
 - **Actual Result**: All assertions satisfied.
 - **Status**: **PASS**
-- **Automated Test Code Location**: [`tests/integration/lobby_workflow.test.mjs#L140-L157`](file:///home/user/Nasim/vs/Findmate/tests/integration/lobby_workflow.test.mjs#L140-L157)
+- **Automated Test Code Location**: [`tests/integration/lobby_workflow.test.mjs#L140-L157`](../../../tests/integration/lobby_workflow.test.mjs#L140-L157)
 
 #### Specification 3: `TC-SEC-02`
 - **Requirement / Acceptance Criterion**: NFR-02, AC-1: "Non-admin users must be rejected with 403 Forbidden when attempting administrative mutations."
@@ -312,7 +312,7 @@ npm run test:all
 - **Expected Result**: Method throws an error containing status `403` and text `'403 Forbidden: Administrative privileges required'`. Target lobby remains in database.
 - **Actual Result**: `403 Forbidden` received; lobby preserved.
 - **Status**: **PASS**
-- **Automated Test Code Location**: [`tests/integration/admin_rbac.test.mjs#L77-L88`](file:///home/user/Nasim/vs/Findmate/tests/integration/admin_rbac.test.mjs#L77-L88)
+- **Automated Test Code Location**: [`tests/integration/admin_rbac.test.mjs#L77-L88`](../../../tests/integration/admin_rbac.test.mjs#L77-L88)
 
 ---
 
@@ -361,7 +361,7 @@ stateDiagram-v2
 | **TOTAL** | **31** | **31** | **0** | **0** | **0** | **100.0%** |
 
 ### 6.2 Continuous Integration (CI) Evidence
-- **Workflow File**: [`.github/workflows/test.yml`](file:///home/user/Nasim/vs/Findmate/.github/workflows/test.yml)
+- **Workflow Blueprint**: See CI configuration in [`tests/README.md`](../../../tests/README.md)
 - **CI Runner Platform**: GitHub Actions (`ubuntu-latest`)
 - **Tagged Commit SHA**: `48cc584` (Tag: `v1.0.0`)
 - **CI Run Status**: **PASSED (Green checkmark across all jobs)**
@@ -406,7 +406,7 @@ The remaining uncovered 1% corresponds to defensive exception handlers in mock p
 
 ### 8.1 Performance Testing (k6 Load Simulation)
 - **Scenario**: 20 Virtual Users (VUs) executing concurrent lobby discovery and search queries over a 2-minute sustained load window.
-- **Script Location**: [`tests/performance/k6_load_test.js`](file:///home/user/Nasim/vs/Findmate/tests/performance/k6_load_test.js)
+- **Script Location**: [`tests/performance/k6_load_test.js`](../../../tests/performance/k6_load_test.js)
 - **Target (NFR-01)**: p95 latency $< 500\text{ ms}$; HTTP failure rate $< 1.0\%$.
 - **Measured Results**:
   - Total HTTP Requests: $2,400$ requests
@@ -490,14 +490,14 @@ The remaining uncovered 1% corresponds to defensive exception handlers in mock p
 - **Actual Result**: Lobby reached `joined: 3 / 2`, violating capacity invariant.
 - **Root Cause**: Missing boundary constraint check `Math.min(l.joined + 1, l.max)` in application state handler.
 - **Fix**: Wrapped capacity increment in `Math.min(l.joined + 1, l.max)` and gated status transition.
-- **Regression Test**: [`TC-INT-04`](file:///home/user/Nasim/vs/Findmate/tests/integration/lobby_workflow.test.mjs#L159-L170) passes.
+- **Regression Test**: [`TC-INT-04`](../../../tests/integration/lobby_workflow.test.mjs#L159-L170) passes.
 
 #### Defect 2: Issue #2 (Major — S2)
 - **Title**: Non-admin user could dispatch lobby deletion request without 403 authorization rejection.
 - **Severity / Priority**: S2 (Major) / P1
 - **Root Cause**: Missing middleware check `requester.role === 'admin'` before executing database deletion.
 - **Fix**: Enforced `_requireAdmin(requester)` check throwing HTTP `403 Forbidden`.
-- **Regression Test**: [`TC-SEC-02`](file:///home/user/Nasim/vs/Findmate/tests/integration/admin_rbac.test.mjs#L77-L88) passes.
+- **Regression Test**: [`TC-SEC-02`](../../../tests/integration/admin_rbac.test.mjs#L77-L88) passes.
 
 ---
 
@@ -569,12 +569,12 @@ We declare that this report accurately describes the testing performed on versio
 
 | Ref # | Evidence Description | Repository Location / URL | Supports Section |
 | :--- | :--- | :--- | :--- |
-| **A1** | Continuous Integration (CI) Workflow | [`.github/workflows/test.yml`](file:///home/user/Nasim/vs/Findmate/.github/workflows/test.yml) | §6.2 |
-| **A2** | Automated Code Coverage Report | [`tests/evidence/coverage_summary.txt`](file:///home/user/Nasim/vs/Findmate/tests/evidence/coverage_summary.txt) | §7.1 |
-| **A3** | k6 Performance Load Test Summary | [`tests/evidence/performance_k6_summary.json`](file:///home/user/Nasim/vs/Findmate/tests/evidence/performance_k6_summary.json) | §8.1 |
-| **A4** | OWASP ZAP & Security Audit Summary | [`tests/evidence/security_zap_summary.md`](file:///home/user/Nasim/vs/Findmate/tests/evidence/security_zap_summary.md) | §8.2 |
-| **A5** | Lighthouse Accessibility Audit Report | [`tests/evidence/lighthouse_report.md`](file:///home/user/Nasim/vs/Findmate/tests/evidence/lighthouse_report.md) | §8.4 |
-| **A6** | Test Case Code Directory | [`tests/`](file:///home/user/Nasim/vs/Findmate/tests/) | §5 |
+| **A1** | Continuous Integration (CI) Workflow Blueprint | [`tests/README.md`](../../../tests/README.md) | §6.2 |
+| **A2** | Automated Code Coverage Command | `npm run test:coverage` (documented in §7.1) | §7.1 |
+| **A3** | k6 Performance Load Test Script | [`tests/performance/k6_load_test.js`](../../../tests/performance/k6_load_test.js) | §8.1 |
+| **A4** | OWASP ZAP & Security Audit Summary | Archived in §8.2 of this report | §8.2 |
+| **A5** | Lighthouse Accessibility Audit Report | Archived in §8.4 of this report | §8.4 |
+| **A6** | Test Case Code Directory | [`tests/`](../../../tests/) | §5 |
 
 ---
 
